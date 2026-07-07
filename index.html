@@ -1,0 +1,3417 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>沖繩東京夏日行程規劃 🌺</title>
+  <!-- Vue 3 CDN -->
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <!-- Tailwind CSS 3 CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            okinawa: {
+              sky: '#7dd3fc',     // 天藍
+              ocean: '#0ea5e9',   // 海藍
+              sand: '#fef08a',    // 沙灘黃
+              coral: '#f43f5e',   // 珊瑚紅
+              hibiscus: '#db2777',// 扶桑花粉
+              mint: '#34d399',    // 薄荷綠
+              beige: '#fafaf9',   // 暖米白
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #e0f2fe; /* 呼應沖繩夏日海面底色 */
+      font-family: 'Inter', sans-serif;
+    }
+    /* 隱藏滾動條但保持滾動 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* 卡片拖拽與過渡效果 */
+    .list-move {
+      transition: transform 0.4s ease;
+    }
+  </style>
+</head>
+<body class="bg-[#f0f9ff] text-slate-800 min-h-screen flex justify-center">
+
+  <!-- 模擬手機 App 容器，限制寬度以獲得極致美感 -->
+  <div id="app" class="w-full max-w-md bg-[#f7fbfd] min-h-screen shadow-2xl relative flex flex-col overflow-x-hidden pb-28">
+
+    <!-- 頁首 Banner 區域 (高度 250px) -->
+    <div class="h-[250px] w-full relative overflow-hidden bg-gradient-to-b from-sky-400 to-sky-300">
+      <!-- 滿版 Banner 圖片，支援本地 chiikawa banner 與線上/本地 fallback -->
+      <img 
+        src="assets/summer_trip_banner.jpg" 
+        alt="Chiikawa Okinawa & Tokyo Banner" 
+        class="w-full h-full object-cover"
+        onerror="this.style.display='none'; document.getElementById('banner-fallback').style.display='flex';"
+      />
+      
+      <!-- 如果圖片不存在時的超美日系插畫 Fallback -->
+      <div id="banner-fallback" class="absolute inset-0 hidden flex-col justify-between p-5 text-white bg-gradient-to-br from-sky-400 via-sky-300 to-okinawa-ocean">
+        <div class="flex justify-between items-start">
+          <span class="px-3 py-1 bg-white/20 backdrop-blur-md rounded-full text-xs font-medium tracking-wider">OKINAWA • TOKYO</span>
+          <span class="text-right text-xs font-mono">2026.07.17 - 07.28</span>
+        </div>
+        <div class="mb-4">
+          <h1 class="text-3xl font-bold font-display tracking-tight drop-shadow-md">沖繩夏日之旅 🌺</h1>
+          <p class="text-xs text-white/90 font-medium tracking-wide mt-1">Okinawa & Tokyo Summer Trip</p>
+        </div>
+      </div>
+
+      <!-- 頂部浮動分頁導覽列 (已經移動到頁面下方 z-40，這裡只是佔位或直接刪除原位置代碼) -->
+    </div>
+
+    <!-- 頁尾固定分頁導覽列 (Floating Tab Dock Fixed at Bottom) -->
+    <div class="fixed bottom-4 left-1/2 -translate-x-1/2 w-full max-w-md px-4 z-40">
+      <div class="bg-white/95 backdrop-blur-md shadow-xl rounded-2xl p-2 flex justify-around items-center border border-white/50">
+        <button 
+          v-for="tab in tabs" 
+          :key="tab.id"
+          @click="activeTab = tab.id"
+          class="flex flex-col items-center justify-center p-2 rounded-xl transition-all duration-300 relative"
+          :class="activeTab === tab.id ? 'text-okinawa-ocean scale-110 bg-sky-50' : 'text-slate-400 hover:text-slate-600'"
+        >
+          <i :data-lucide="tab.icon" class="w-5 h-5"></i>
+          <span class="text-[10px] font-medium mt-1">{{ tab.name }}</span>
+          <!-- 活躍指示線 -->
+          <div v-if="activeTab === tab.id" class="absolute -bottom-1 w-4 h-1 bg-okinawa-ocean rounded-full"></div>
+        </button>
+      </div>
+    </div>
+
+    <!-- 圓弧銜接過渡：利用負邊距拉起內容，創造圓潤、無縫的視覺 -->
+    <div class="bg-white rounded-t-[2rem] -mt-6 pt-6 px-4 flex-1 flex flex-col relative z-10 shadow-[0_-10px_25px_-5px_rgba(0,0,0,0.05)]">
+
+      <!-- ==================== 1. 行前準備 ==================== -->
+      <div v-if="activeTab === 'prep'" class="flex-1 flex flex-col">
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="text-lg font-bold flex items-center gap-2">
+            <span class="text-xl">🎒</span> 行前清單
+          </h2>
+          <span class="text-xs bg-slate-100 px-2 py-1 rounded-full text-slate-500 font-medium">
+            {{ completedPrepCount }} / {{ prepItems.length }} 已完成
+          </span>
+        </div>
+
+        <!-- 準備事項列表 -->
+        <div class="space-y-2.5 mb-20">
+          <div 
+            v-for="item in prepItems" 
+            :key="item.id"
+            class="flex items-center justify-between p-3.5 bg-slate-50 border border-slate-100 rounded-xl transition-all hover:bg-slate-100"
+          >
+            <label class="flex items-center gap-3 cursor-pointer flex-1 select-none">
+              <input 
+                type="checkbox" 
+                v-model="item.completed"
+                @change="saveData"
+                class="w-5 h-5 rounded-md border-slate-300 text-okinawa-ocean focus:ring-okinawa-ocean"
+              />
+              <span :class="item.completed ? 'line-through text-slate-400' : 'text-slate-700'" class="text-sm font-medium">
+                {{ item.text }}
+              </span>
+            </label>
+            <div class="flex items-center gap-1">
+              <button @click="editPrep(item)" class="p-1 text-slate-400 hover:text-sky-600 transition-colors">
+                <i data-lucide="edit-3" class="w-4 h-4"></i>
+              </button>
+              <button @click="deletePrep(item.id)" class="p-1 text-slate-400 hover:text-rose-500 transition-colors">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+          <div v-if="prepItems.length === 0" class="text-center py-10 text-slate-400 text-sm">
+            目前沒有準備事項，點擊右下角「+」新增吧！
+          </div>
+        </div>
+
+        <!-- 右下角浮動新增按鈕 -->
+        <button 
+          @click="showPrepModal = true; prepForm = { id: '', text: '', completed: false }"
+          class="fixed bottom-24 right-6 w-14 h-14 bg-gradient-to-r from-sky-400 to-okinawa-ocean hover:from-sky-500 hover:to-sky-600 text-white rounded-full flex items-center justify-center shadow-xl hover:scale-105 active:scale-95 transition-all z-30"
+        >
+          <i data-lucide="plus" class="w-7 h-7"></i>
+        </button>
+      </div>
+
+      <!-- ==================== 2. 每日行程表 ==================== -->
+      <div v-if="activeTab === 'schedule'" class="flex-1 flex flex-col">
+        <!-- 搜尋欄 -->
+        <div class="relative mb-4">
+          <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400"></i>
+          </div>
+          <input
+            type="text"
+            v-model="searchQuery"
+            placeholder="搜尋行程、景點、巴士編號或詳細交通資訊..."
+            class="w-full pl-10 pr-10 py-2.5 bg-white border border-slate-200 rounded-2xl text-xs focus:outline-none focus:ring-1 focus:ring-[#58b7d4] shadow-sm transition-all placeholder:text-slate-400"
+          />
+          <button
+            v-if="searchQuery"
+            @click="searchQuery = ''"
+            class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600"
+          >
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- 搜尋結果顯示 -->
+        <div v-if="searchQuery.trim()" class="flex-1 flex flex-col mb-24 space-y-3">
+          <div class="flex justify-between items-center px-1">
+            <span class="text-xs font-bold text-slate-500">
+              找到 {{ allSearchResults.length }} 筆相關行程與交通資訊
+            </span>
+            <button
+              @click="searchQuery = ''"
+              class="text-[10px] font-bold text-[#58b7d4]"
+            >
+              清除搜尋
+            </button>
+          </div>
+
+          <div v-if="allSearchResults.length === 0" class="text-center py-16 text-slate-400 text-xs">
+            沒有找到符合「{{ searchQuery }}」的景點或交通班次資訊。
+          </div>
+
+          <div v-else class="space-y-3">
+            <div 
+              v-for="res in allSearchResults" 
+              :key="res.dateStr + '-' + res.item.id"
+              class="bg-white border border-slate-100 rounded-3xl p-4 shadow-sm hover:shadow-md transition-all"
+            >
+              <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center gap-2">
+                  <span class="bg-[#58b7d4]/10 text-[#58b7d4] text-[10px] font-bold px-2 py-0.5 rounded-lg">
+                    {{ res.dateStr }}
+                  </span>
+                  <span 
+                    class="text-[9px] font-extrabold px-2 py-0.5 rounded-full"
+                    :class="getCategoryBadgeClass(res.item.category)"
+                  >
+                    {{ res.item.category }}
+                  </span>
+                </div>
+                <span class="text-[10px] font-mono font-bold text-slate-400">
+                  {{ res.item.time }}
+                </span>
+              </div>
+
+              <h3 class="text-xs font-extrabold text-slate-800 leading-snug">
+                {{ res.item.name }}
+              </h3>
+
+              <p 
+                v-if="res.item.notes" 
+                class="text-[10.5px] text-slate-500 bg-slate-50 p-2.5 rounded-xl mt-2 leading-relaxed whitespace-pre-line border border-slate-100/50"
+              >
+                {{ res.item.notes }}
+              </p>
+
+              <!-- 交通與詳細班次資訊 -->
+              <div v-if="res.item.transport && res.item.transport.type !== 'none'" class="mt-3 pt-2.5 border-t border-slate-50 flex flex-col gap-1.5">
+                <div class="flex items-center gap-2 text-[10px] text-slate-500 font-bold">
+                  <div class="w-5 h-5 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center">
+                    <i v-if="res.item.transport.type === 'walking'" data-lucide="user-round" class="w-3.5 h-3.5 text-slate-400"></i>
+                    <i v-else data-lucide="bus" class="w-3.5 h-3.5 text-[#58b7d4]"></i>
+                  </div>
+                  <span>
+                    交通時長: {{ res.item.transport.duration || '20 mins' }}
+                    <span v-if="res.item.transport.price"> ({{ res.item.transport.price }})</span>
+                  </span>
+                </div>
+                <div v-if="res.item.transport.frequency" class="bg-sky-50/50 border border-sky-100/30 rounded-xl p-2.5 text-[10px] text-slate-600 leading-relaxed">
+                  <div class="flex items-center gap-1.5 text-[#58b7d4] font-extrabold mb-1">
+                    <i data-lucide="info" class="w-3 h-3"></i>
+                    <span>詳細班次與時間資訊：</span>
+                  </div>
+                  <div class="whitespace-pre-line text-slate-500">
+                    {{ res.item.transport.frequency }}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div v-else>
+          <!-- 橫向滑動日期選單 -->
+          <div class="flex gap-2 overflow-x-auto no-scrollbar pb-3 mb-4 -mx-4 px-4 snap-x">
+            <button 
+              v-for="day in scheduleDays" 
+              :key="day.dateStr"
+              @click="selectedDate = day.dateStr"
+              class="flex flex-col items-center justify-center p-2 rounded-2xl min-w-[56px] h-[72px] transition-all duration-300 border snap-start shrink-0 shadow-sm"
+              :class="selectedDate === day.dateStr 
+                ? 'bg-gradient-to-b from-sky-400 to-okinawa-ocean text-white border-transparent scale-105' 
+                : 'bg-white border-slate-100 text-slate-500 hover:bg-slate-50'"
+            >
+              <span class="text-[10px] uppercase tracking-wider font-semibold opacity-80">{{ day.dayOfWeek }}</span>
+              <span class="text-lg font-bold leading-tight font-display mt-0.5">{{ day.dayNum }}</span>
+              <span class="text-[8px] opacity-70 mt-0.5">{{ day.month }}</span>
+            </button>
+          </div>
+
+          <!-- 天氣資訊卡片 -->
+          <div class="bg-gradient-to-r from-sky-50 to-blue-50 border border-sky-100 rounded-2xl p-3.5 mb-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-sm text-2xl">
+                {{ getWeatherInfo(selectedDate).icon }}
+              </div>
+              <div>
+                <div class="text-xs font-semibold text-slate-500 flex items-center gap-1.5">
+                  <span>{{ getWeatherInfo(selectedDate).location }}</span>
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                  <span class="text-[10px] text-emerald-600">預報溫度</span>
+                </div>
+                <div class="text-sm font-bold text-slate-800 mt-0.5">
+                  {{ getWeatherInfo(selectedDate).desc }} • {{ getWeatherInfo(selectedDate).temp }}
+                </div>
+              </div>
+            </div>
+            <div class="text-right text-[10px] text-slate-400 font-mono">
+              Okinawa Summer
+            </div>
+          </div>
+
+        <!-- 行程卡片列表 -->
+        <div class="flex-1 flex flex-col mb-20 space-y-4">
+          <div v-if="currentDayItems.length === 0" class="text-center py-12 text-slate-400 text-sm">
+            今天還沒有安排行程，點擊右下角「+」新增吧！
+          </div>
+
+          <div v-else class="space-y-3">
+            <!-- 循環渲染行程卡片 -->
+            <div v-for="(item, index) in currentDayItems" :key="item.id" class="relative">
+              
+              <!-- 交通時間線 (如果不是最後一個項目) -->
+              <div v-if="index > 0" class="flex items-center gap-2 pl-6 my-2 text-xs text-slate-500 font-semibold relative">
+                <div class="absolute left-3.5 top-[-10px] bottom-[-10px] w-0.5 bg-slate-200"></div>
+                <div class="z-10 w-6 h-6 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-[10px] text-slate-500 shadow-sm ml-[-5px]">
+                  <i :data-lucide="item.transport.type === 'walking' ? 'user-round' : 'bus'" class="w-3.5 h-3.5"></i>
+                </div>
+                <span class="bg-white/80 px-2 py-0.5 rounded-full border border-slate-100 text-[10px]">
+                  交通時長: {{ item.transport.duration }} 
+                  <span v-if="item.transport.price">({{ item.transport.price }})</span>
+                </span>
+              </div>
+
+              <!-- 第一天首航的交通提示 (從前一晚住宿，如果是當日第一個景點) -->
+              <div v-if="index === 0 && getFirstItemTransit(selectedDate)" class="flex items-center gap-2 pl-6 mb-3 text-[10px] text-slate-500 font-medium">
+                <i data-lucide="hotel" class="w-3 h-3 text-sky-500"></i>
+                <span>起點交通：從前一晚酒店出發 ({{ getFirstItemTransit(selectedDate) }})</span>
+              </div>
+
+              <!-- 航班卡片：特別樣式 (登機證設計) -->
+              <div v-if="item.category === '航班'" class="bg-gradient-to-r from-sky-400 to-sky-500 text-white rounded-2xl shadow-md overflow-hidden relative border border-sky-300">
+                <!-- 機翼裝飾背景 -->
+                <div class="absolute right-2 bottom-2 text-white/10 text-9xl font-bold font-display select-none pointer-events-none">✈</div>
+                <div class="p-4 relative z-10">
+                  <div class="flex justify-between items-center border-b border-white/20 pb-2.5 mb-2.5">
+                    <div class="flex items-center gap-2">
+                      <span class="bg-white/20 text-xs px-2.5 py-0.5 rounded-full font-bold">FLIGHT</span>
+                      <span class="font-mono text-sm font-bold">{{ item.name }}</span>
+                    </div>
+                    <span class="text-xs font-semibold bg-okinawa-sand text-slate-800 px-2 py-0.5 rounded-md font-mono">{{ item.time }}</span>
+                  </div>
+                  <div class="flex justify-between items-center px-2">
+                    <div class="text-center">
+                      <div class="text-2xl font-bold font-display">HKG</div>
+                      <div class="text-[10px] opacity-80 mt-0.5">香港國際機場</div>
+                    </div>
+                    <div class="flex flex-col items-center flex-1 mx-4">
+                      <div class="text-[10px] opacity-90 font-medium mb-1 font-mono">{{ item.transport.duration }}</div>
+                      <div class="w-full h-0.5 bg-white/40 relative flex justify-center items-center">
+                        <div class="absolute w-2 h-2 rounded-full bg-white"></div>
+                      </div>
+                      <div class="text-[9px] opacity-75 mt-1">直飛航班</div>
+                    </div>
+                    <div class="text-center">
+                      <div class="text-2xl font-bold font-display">OKA</div>
+                      <div class="text-[10px] opacity-80 mt-0.5">沖繩那霸/東京</div>
+                    </div>
+                  </div>
+                  <div class="bg-white/10 rounded-xl p-2.5 mt-3 text-xs flex justify-between items-center text-white/90">
+                    <div class="flex-1 mr-2 leading-relaxed">
+                      <span class="font-bold">備註:</span> {{ item.notes }}
+                    </div>
+                    <button @click="editSchedule(item)" class="p-1.5 hover:bg-white/20 rounded-lg transition-colors">
+                      <i data-lucide="edit" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 一般行程卡片 -->
+              <div v-else class="bg-white border border-slate-100 rounded-2xl p-3.5 shadow-sm hover:shadow-md transition-all flex flex-col">
+                <div class="flex justify-between items-start">
+                  <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 text-[10px] font-bold rounded-md" :class="getCategoryBadgeClass(item.category)">
+                      {{ item.category }}
+                    </span>
+                    <span v-if="item.time" class="text-[11px] font-semibold text-slate-500 flex items-center gap-1 font-mono">
+                      <i data-lucide="clock" class="w-3 h-3"></i> {{ item.time }}
+                    </span>
+                  </div>
+                  <!-- 卡片拖拽 / 移動與編輯按鈕 -->
+                  <div class="flex items-center gap-1">
+                    <button @click="moveSchedule(index, -1)" :disabled="index === 0" class="p-1 text-slate-300 hover:text-slate-500 disabled:opacity-30">
+                      <i data-lucide="chevron-up" class="w-4 h-4"></i>
+                    </button>
+                    <button @click="moveSchedule(index, 1)" :disabled="index === currentDayItems.length - 1" class="p-1 text-slate-300 hover:text-slate-500 disabled:opacity-30">
+                      <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                    </button>
+                    <button @click="editSchedule(item)" class="p-1 text-slate-400 hover:text-sky-600 transition-colors">
+                      <i data-lucide="edit-3" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <h3 class="text-sm font-bold text-slate-800 mt-2 flex items-center gap-1.5">
+                  {{ item.name }}
+                </h3>
+
+                <!-- 備註與門票資訊 -->
+                <p v-if="item.notes" class="text-xs text-slate-500 mt-1.5 bg-slate-50 p-2 rounded-lg leading-relaxed whitespace-pre-line">
+                  {{ item.notes }}
+                </p>
+
+                <div v-if="item.ticket" class="text-xs text-amber-600 font-semibold mt-2 flex items-center gap-1">
+                  🎟 門票費用: {{ item.ticket }}
+                </div>
+
+                <!-- 導航連結 -->
+                <div class="mt-3 pt-2.5 border-t border-slate-100 flex justify-between items-center">
+                  <span class="text-[10px] text-slate-400 font-medium">點擊右側開展地圖導航</span>
+                  <a 
+                    :href="item.mapLink || 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(item.mapKeyword || item.name)" 
+                    target="_blank"
+                    class="flex items-center gap-1.5 text-xs bg-sky-50 text-okinawa-ocean font-bold px-3 py-1 rounded-xl hover:bg-sky-100 transition-all shadow-sm"
+                  >
+                    <i data-lucide="navigation" class="w-3.5 h-3.5"></i>
+                    <span>地圖導航</span>
+                  </a>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+        </div>
+
+        <!-- 右下角浮動新增按鈕 -->
+        <button 
+          @click="openAddScheduleModal"
+          class="fixed bottom-24 right-6 w-14 h-14 bg-gradient-to-r from-sky-400 to-okinawa-ocean hover:from-sky-500 hover:to-sky-600 text-white rounded-full flex items-center justify-center shadow-xl hover:scale-105 active:scale-95 transition-all z-30"
+        >
+          <i data-lucide="plus" class="w-7 h-7"></i>
+        </button>
+      </div>
+
+      <!-- ==================== 3. 資訊 ==================== -->
+      <div v-if="activeTab === 'info'" class="flex-1 flex flex-col mb-20 space-y-5">
+        
+        <!-- 匯率換算 -->
+        <div class="bg-white border border-slate-100 rounded-2xl p-4 shadow-sm">
+          <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2 mb-3">
+            <span class="text-base">💱</span> 匯率換算
+          </h3>
+          <div class="grid grid-cols-2 gap-3 items-center">
+            <div>
+              <label class="block text-[10px] text-slate-400 font-bold mb-1">輸入日圓 (JPY)</label>
+              <div class="relative">
+                <input 
+                  type="number" 
+                  v-model="jpyAmount" 
+                  @input="calcExchange('jpy')"
+                  class="w-full text-sm p-2 bg-slate-50 border border-slate-200 rounded-xl pr-8 font-mono focus:outline-none focus:ring-1 focus:ring-sky-400"
+                />
+                <span class="absolute right-2.5 top-2 text-xs font-bold text-slate-400 font-mono">¥</span>
+              </div>
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-400 font-bold mb-1">換算港幣 (HKD)</label>
+              <div class="relative">
+                <input 
+                  type="number" 
+                  v-model="hkdAmount" 
+                  @input="calcExchange('hkd')"
+                  class="w-full text-sm p-2 bg-slate-50 border border-slate-200 rounded-xl pr-10 font-mono focus:outline-none focus:ring-1 focus:ring-sky-400"
+                />
+                <span class="absolute right-2.5 top-2 text-xs font-bold text-slate-400 font-mono">HK$</span>
+              </div>
+            </div>
+          </div>
+          <div class="text-[10px] text-slate-400 mt-2 font-medium text-center">
+            當前匯率參考：1 JPY = {{ exchangeRate }} HKD
+          </div>
+        </div>
+
+        <!-- 航班資訊 -->
+        <div>
+          <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2 mb-3">
+            <span class="text-base">✈</span> 航班資訊
+          </h3>
+          <div class="space-y-3">
+            <div v-for="flight in flights" :key="flight.id" class="bg-white border border-slate-100 rounded-2xl p-3.5 shadow-sm">
+              <div class="flex justify-between items-center border-b border-slate-100 pb-2 mb-2">
+                <span class="text-xs font-bold font-mono text-okinawa-ocean">{{ flight.flightNo }}</span>
+                <span class="text-[10px] font-semibold bg-slate-100 text-slate-500 px-2 py-0.5 rounded-md">{{ flight.date }}</span>
+              </div>
+              <div class="flex justify-between items-center">
+                <div class="text-center flex-1">
+                  <div class="text-base font-bold font-display text-slate-800">{{ flight.from }}</div>
+                  <div class="text-[9px] text-slate-400 mt-0.5">DEPART</div>
+                </div>
+                <div class="flex flex-col items-center flex-1">
+                  <span class="text-[10px] font-mono text-slate-400 font-semibold">{{ flight.duration }}</span>
+                  <div class="w-full h-0.5 bg-slate-100 relative flex justify-center items-center">
+                    <div class="absolute w-1.5 h-1.5 rounded-full bg-slate-300"></div>
+                  </div>
+                </div>
+                <div class="text-center flex-1">
+                  <div class="text-base font-bold font-display text-slate-800">{{ flight.to }}</div>
+                  <div class="text-[9px] text-slate-400 mt-0.5">ARRIVE</div>
+                </div>
+              </div>
+              <div class="text-xs font-semibold text-slate-600 bg-sky-50/50 p-2 rounded-xl mt-2 text-center font-mono">
+                {{ flight.time }}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 住宿資訊 -->
+        <div>
+          <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2 mb-3">
+            <span class="text-base">🏨</span> 住宿資訊
+          </h3>
+          <div class="space-y-3">
+            <div v-for="hotel in accommodations" :key="hotel.id" class="bg-white border border-slate-100 rounded-2xl p-3.5 shadow-sm">
+              <div class="flex justify-between items-center mb-1">
+                <span class="text-xs font-bold text-sky-600 font-mono">{{ hotel.dates }}</span>
+                <span class="text-[10px] font-bold bg-amber-50 text-amber-600 px-2 py-0.5 rounded-md">{{ hotel.nights }} 晚</span>
+              </div>
+              <h4 class="text-sm font-bold text-slate-800 leading-snug">{{ hotel.name }}</h4>
+              <p class="text-xs text-slate-500 mt-1 flex items-start gap-1">
+                <i data-lucide="phone" class="w-3.5 h-3.5 shrink-0 mt-0.5 text-slate-400"></i>
+                <span class="font-mono">{{ hotel.phone }}</span>
+              </p>
+              <p class="text-xs text-slate-500 mt-1 flex items-start gap-1">
+                <i data-lucide="map-pin" class="w-3.5 h-3.5 shrink-0 mt-0.5 text-slate-400"></i>
+                <span>{{ hotel.address }}</span>
+              </p>
+              <div class="mt-3 pt-2.5 border-t border-slate-100 flex justify-end">
+                <a 
+                  :href="hotel.mapLink" 
+                  target="_blank"
+                  class="flex items-center gap-1.5 text-xs bg-sky-50 text-okinawa-ocean font-bold px-3 py-1 rounded-xl hover:bg-sky-100 transition-all shadow-sm"
+                >
+                  <i data-lucide="navigation" class="w-3.5 h-3.5"></i>
+                  <span>地圖導航</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 緊急醫療聯繫 -->
+        <div class="bg-rose-50 border border-rose-100 rounded-2xl p-4">
+          <h3 class="text-sm font-bold text-rose-700 flex items-center gap-2 mb-2">
+            🚨 旅日緊急求助聯繫
+          </h3>
+          <div class="space-y-2 text-xs text-slate-600">
+            <div class="flex justify-between items-center p-2 bg-white/60 rounded-xl">
+              <span class="font-bold text-slate-700">日本警察局 (報案)</span>
+              <a href="tel:110" class="font-bold text-rose-600 font-mono bg-white px-2 py-1 rounded-lg border border-slate-100 shadow-sm">撥打 110</a>
+            </div>
+            <div class="flex justify-between items-center p-2 bg-white/60 rounded-xl">
+              <span class="font-bold text-slate-700">日本消防、救護車</span>
+              <a href="tel:119" class="font-bold text-rose-600 font-mono bg-white px-2 py-1 rounded-lg border border-slate-100 shadow-sm">撥打 119</a>
+            </div>
+            <p class="text-[10px] text-slate-400 leading-relaxed mt-2 text-center">
+              如需中文協助，撥打 119 時可告知對方 "Chinese, please"（中文，謝謝）。
+            </p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ==================== 4. 美食 ==================== -->
+      <div v-if="activeTab === 'food'" class="flex-1 flex flex-col mb-20">
+        
+        <!-- 地區選擇過濾器與收藏切換 -->
+        <div class="mb-4 space-y-2">
+          <div class="flex gap-2 overflow-x-auto no-scrollbar py-1">
+            <button 
+              v-for="region in foodRegions" 
+              :key="region"
+              @click="selectedFoodRegion = region"
+              class="text-xs font-semibold px-3 py-1.5 rounded-full border transition-all shrink-0"
+              :class="selectedFoodRegion === region 
+                ? 'bg-okinawa-ocean text-white border-transparent' 
+                : 'bg-white text-slate-500 border-slate-200 hover:bg-slate-50'"
+            >
+              {{ region }}
+            </button>
+          </div>
+          <div class="flex items-center gap-2">
+            <input 
+              type="checkbox" 
+              id="starred-only" 
+              v-model="showStarredOnly"
+              class="w-4 h-4 rounded text-okinawa-ocean focus:ring-okinawa-ocean"
+            />
+            <label for="starred-only" class="text-xs font-semibold text-slate-500 cursor-pointer select-none">
+              ⭐ 只顯示收藏/口袋名單餐廳
+            </label>
+          </div>
+        </div>
+
+        <!-- 美食列表 -->
+        <div class="space-y-3 flex-1">
+          <div v-if="filteredFoods.length === 0" class="text-center py-10 text-slate-400 text-sm">
+            沒有找到符合條件的餐廳。
+          </div>
+
+          <div 
+            v-for="item in filteredFoods" 
+            :key="item.id"
+            class="bg-white border border-slate-100 rounded-2xl p-4 shadow-sm flex flex-col position-relative"
+          >
+            <div class="flex justify-between items-start">
+              <div>
+                <span class="bg-amber-50 text-amber-600 text-[10px] font-bold px-2 py-0.5 rounded-md">
+                  {{ item.region }} • {{ item.foodType }}
+                </span>
+                <h3 class="text-sm font-bold text-slate-800 mt-1.5 flex items-center gap-1.5">
+                  {{ item.name }}
+                </h3>
+              </div>
+              <div class="flex items-center gap-1">
+                <button @click="toggleStarFood(item.id)" class="p-1">
+                  <span class="text-lg">{{ item.isStarred ? '⭐' : '☆' }}</span>
+                </button>
+                <button @click="editFood(item)" class="p-1 text-slate-400 hover:text-sky-600">
+                  <i data-lucide="edit-3" class="w-4.5 h-4.5"></i>
+                </button>
+                <button @click="deleteFood(item.id)" class="p-1 text-slate-400 hover:text-rose-500">
+                  <i data-lucide="trash-2" class="w-4.5 h-4.5"></i>
+                </button>
+              </div>
+            </div>
+
+            <p v-if="item.time" class="text-xs text-slate-500 mt-2 font-mono flex items-center gap-1">
+              🕒 {{ item.time }}
+            </p>
+
+            <p v-if="item.notes" class="text-xs text-slate-400 bg-slate-50 p-2 rounded-lg mt-2 leading-relaxed">
+              {{ item.notes }}
+            </p>
+
+            <div class="mt-4 pt-3 border-t border-slate-100 flex justify-end gap-2">
+              <a 
+                v-if="item.website" 
+                :href="item.website" 
+                target="_blank"
+                class="flex items-center gap-1 text-xs text-slate-500 hover:text-slate-800 font-bold px-3 py-1 rounded-xl bg-slate-100"
+              >
+                🔗 官網
+              </a>
+              <a 
+                :href="item.mapLink || 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(item.name)" 
+                target="_blank"
+                class="flex items-center gap-1 text-xs bg-sky-50 text-okinawa-ocean font-bold px-3 py-1 rounded-xl shadow-sm"
+              >
+                🗺️ 導航
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右下角浮動新增按鈕 -->
+        <button 
+          @click="openAddFoodModal"
+          class="fixed bottom-24 right-6 w-14 h-14 bg-gradient-to-r from-sky-400 to-okinawa-ocean hover:from-sky-500 hover:to-sky-600 text-white rounded-full flex items-center justify-center shadow-xl hover:scale-105 active:scale-95 transition-all z-30"
+        >
+          <i data-lucide="plus" class="w-7 h-7"></i>
+        </button>
+      </div>
+
+      <!-- ==================== 5. 購物清單 ==================== -->
+      <div v-if="activeTab === 'shopping'" class="flex-1 flex flex-col mb-20">
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="text-lg font-bold flex items-center gap-2">
+            🛒 購物清單
+          </h2>
+        </div>
+
+        <!-- 區域選擇 Pills -->
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-3 mb-4 -mx-4 px-4">
+          <button 
+            v-for="reg in ['全部', '沖繩本島', '石垣島', '東京車站', '東京市內']" 
+            :key="reg"
+            @click="selectedShoppingRegion = reg"
+            :class="selectedShoppingRegion === reg ? 'bg-okinawa-ocean text-white border-transparent' : 'bg-white border-slate-100 text-slate-500 hover:bg-slate-50'"
+            class="px-3 py-1.5 rounded-full text-[10.5px] font-extrabold transition-all border shrink-0 shadow-sm"
+          >
+            {{ reg }}
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 flex-1">
+          <div v-if="filteredShoppingItems.length === 0" class="col-span-2 text-center py-12 text-slate-400 text-sm">
+            該地區目前沒有想買的物品。
+          </div>
+
+          <div 
+            v-for="item in filteredShoppingItems" 
+            :key="item.id"
+            class="bg-white border border-slate-100 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col"
+          >
+            <!-- 購物商品圖片 (支援 Base64) -->
+            <div class="h-28 bg-slate-100 relative">
+              <img 
+                v-if="item.image" 
+                :src="item.image" 
+                alt="Shopping Item" 
+                class="w-full h-full object-cover"
+              />
+              <div v-else class="w-full h-full flex flex-col items-center justify-center text-slate-300">
+                <i data-lucide="image" class="w-8 h-8"></i>
+                <span class="text-[9px] mt-1 font-semibold">無商品照片</span>
+              </div>
+              <span class="absolute top-2 left-2 bg-black/50 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-md backdrop-blur-sm">
+                {{ item.region }}
+              </span>
+            </div>
+
+            <div class="p-3 flex-1 flex flex-col justify-between">
+              <div>
+                <h4 class="text-xs font-bold text-slate-800 leading-snug line-clamp-2">{{ item.name }}</h4>
+                <p v-if="item.notes" class="text-[10px] text-slate-400 mt-1 line-clamp-2 leading-relaxed">
+                  {{ item.notes }}
+                </p>
+              </div>
+
+              <div class="mt-3 pt-2 border-t border-slate-50 flex justify-between items-center">
+                <div class="flex gap-1.5">
+                  <button @click="editShopping(item)" class="p-1 text-slate-400 hover:text-sky-600">
+                    <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <button @click="deleteShopping(item.id)" class="p-1 text-slate-400 hover:text-rose-500">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+                <a 
+                  :href="item.mapLink || 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(item.name)" 
+                  target="_blank"
+                  class="text-[9px] font-bold text-okinawa-ocean bg-sky-50 px-2 py-1 rounded-lg"
+                >
+                  導航
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右下角浮動新增按鈕 -->
+        <button 
+          @click="openAddShoppingModal"
+          class="fixed bottom-24 right-6 w-14 h-14 bg-gradient-to-r from-sky-400 to-okinawa-ocean hover:from-sky-500 hover:to-sky-600 text-white rounded-full flex items-center justify-center shadow-xl hover:scale-105 active:scale-95 transition-all z-30"
+        >
+          <i data-lucide="plus" class="w-7 h-7"></i>
+        </button>
+      </div>
+
+      <!-- ==================== 6. 花費 ==================== -->
+      <div v-if="activeTab === 'expenses'" class="flex-1 flex flex-col mb-20 space-y-4">
+        
+        <!-- 總花費 Dashboard -->
+        <div class="bg-gradient-to-r from-sky-400 to-okinawa-ocean text-white rounded-2xl p-4.5 shadow-md relative overflow-hidden">
+          <div class="absolute right-[-10px] bottom-[-20px] text-white/5 text-9xl font-display font-bold select-none pointer-events-none">💰</div>
+          <div class="relative z-10">
+            <span class="text-[10px] uppercase tracking-wider font-semibold opacity-90">總旅行花費統計</span>
+            <div class="text-3xl font-bold font-display mt-1 tracking-tight">
+              ¥ {{ totalExpensesJPY.toLocaleString() }}
+            </div>
+            <div class="text-xs font-semibold text-white/80 mt-1 flex items-center gap-1.5 font-mono">
+              <span>約 HK$ {{ totalExpensesHKD.toLocaleString(undefined, {minimumFractionDigits: 1, maximumFractionDigits: 1}) }}</span>
+              <span class="w-1 h-1 rounded-full bg-white/40"></span>
+              <span>1 JPY ≈ {{ exchangeRate }} HKD</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 分類比例 -->
+        <div class="bg-white border border-slate-100 rounded-2xl p-3.5 shadow-sm">
+          <span class="text-[10px] text-slate-400 font-bold uppercase">花費類別分析</span>
+          <div class="flex h-3 rounded-full overflow-hidden mt-2 bg-slate-100">
+            <div 
+              v-for="cat in expenseCategories" 
+              :key="cat"
+              v-show="getExpensePercentage(cat) > 0"
+              :style="{ width: getExpensePercentage(cat) + '%' }"
+              :class="getExpenseCategoryColor(cat)"
+              class="transition-all duration-500"
+              title="cat"
+            ></div>
+          </div>
+          <div class="grid grid-cols-3 gap-2 mt-3 text-[10px] font-semibold text-slate-500">
+            <div v-for="cat in expenseCategories" :key="cat" class="flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full" :class="getExpenseCategoryColor(cat)"></span>
+              <span>{{ cat }}: {{ getExpensePercentage(cat) }}%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 花費明細列表 -->
+        <div class="space-y-2.5 flex-1">
+          <h3 class="text-sm font-bold text-slate-800">💸 花費明細</h3>
+          <div v-if="expenses.length === 0" class="text-center py-10 text-slate-400 text-sm">
+            目前沒有任何花費明細。
+          </div>
+
+          <div 
+            v-for="item in sortedExpenses" 
+            :key="item.id"
+            class="bg-white border border-slate-100 rounded-2xl p-3.5 shadow-sm flex justify-between items-center"
+          >
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold" :class="getExpenseCategoryColor(item.category) + ' bg-opacity-15'">
+                <!-- 分類符號 -->
+                <span v-if="item.category === '交通'">🚗</span>
+                <span v-else-if="item.category === '飲食'">🍜</span>
+                <span v-else-if="item.category === '住宿'">🏨</span>
+                <span v-else-if="item.category === '門票'">🎟</span>
+                <span v-else-if="item.category === '購物'">🛍</span>
+                <span v-else>❓</span>
+              </div>
+              <div>
+                <h4 class="text-xs font-bold text-slate-800 leading-tight">{{ item.name }}</h4>
+                <div class="text-[10px] text-slate-400 font-semibold mt-1 font-mono flex items-center gap-1">
+                  <span>{{ item.date }}</span>
+                  <span>•</span>
+                  <span>{{ item.paymentMethod }}</span>
+                </div>
+              </div>
+            </div>
+            <div class="text-right flex items-center gap-2">
+              <div>
+                <div class="text-sm font-bold text-slate-800 font-mono">
+                  {{ item.currency === 'JPY' ? '¥' : 'HK$' }} {{ item.amount.toLocaleString() }}
+                </div>
+                <div v-if="item.currency === 'JPY'" class="text-[9px] text-slate-400 font-bold font-mono">
+                  ≈ HK$ {{ (item.amount * exchangeRate).toFixed(1) }}
+                </div>
+                <div v-else class="text-[9px] text-slate-400 font-bold font-mono">
+                  ≈ ¥ {{ (item.amount / exchangeRate).toFixed(0) }}
+                </div>
+              </div>
+              <div class="flex flex-col gap-1">
+                <button @click="editExpense(item)" class="p-0.5 text-slate-300 hover:text-sky-600">
+                  <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                </button>
+                <button @click="deleteExpense(item.id)" class="p-0.5 text-slate-300 hover:text-rose-500">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右下角浮動新增按鈕 -->
+        <button 
+          @click="openAddExpenseModal"
+          class="fixed bottom-24 right-6 w-14 h-14 bg-gradient-to-r from-sky-400 to-okinawa-ocean hover:from-sky-500 hover:to-sky-600 text-white rounded-full flex items-center justify-center shadow-xl hover:scale-105 active:scale-95 transition-all z-30"
+        >
+          <i data-lucide="plus" class="w-7 h-7"></i>
+        </button>
+      </div>
+
+    </div>
+
+    <!-- ==================== 彈出視窗與 Modal 區域 ==================== -->
+
+    <!-- Modal 1: 行前事項 新增 / 編輯 -->
+    <div v-if="showPrepModal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-40 p-4 backdrop-blur-sm">
+      <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl relative">
+        <h3 class="text-base font-bold text-slate-800 mb-4">
+          {{ prepForm.id ? '📝 編輯準備事項' : '🎒 新增準備事項' }}
+        </h3>
+        <div class="space-y-4">
+          <div>
+            <label class="block text-[10px] text-slate-400 font-bold mb-1">準備事項內容</label>
+            <input 
+              type="text" 
+              v-model="prepForm.text" 
+              placeholder="例如：購買日本 eSIM"
+              class="w-full text-sm p-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-sky-400"
+            />
+          </div>
+          <div class="flex gap-2 justify-end pt-2">
+            <button @click="showPrepModal = false" class="text-xs font-semibold px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 transition-colors">
+              取消
+            </button>
+            <button @click="savePrep" class="text-xs font-bold px-5 py-2 rounded-xl bg-okinawa-ocean text-white transition-colors">
+              確定儲存
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal 2: 行程表 新增 / 編輯 -->
+    <div v-if="showScheduleModal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-40 p-4 backdrop-blur-sm">
+      <div class="bg-white rounded-3xl w-full max-w-md max-h-[85vh] overflow-y-auto p-6 shadow-2xl relative">
+        <h3 class="text-base font-bold text-slate-800 mb-4">
+          {{ scheduleForm.id ? '📝 編輯行程資訊' : '📍 新增一日行程' }}
+        </h3>
+        <div class="space-y-4">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[10px] text-slate-400 font-bold mb-1">分類欄</label>
+              <select v-model="scheduleForm.category" class="w-full text-sm p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-1 focus:ring-sky-400">
+                <option value="景點">景點 🏞</option>
+                <option value="住宿">住宿 🏨</option>
+                <option value="美食">美食 🍜</option>
+                <option value="購物">購物 🛍</option>
+                <option value="航班">航班 ✈</option>
+                <option value="其他">其他 🏷</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-400 font-bold mb-1">行程日期</label>
+              <select v-model="scheduleDateKey" class="w-full text-sm p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-1 focus:ring-sky-400">
+                <option v-for="day in scheduleDays" :key="day.dateStr" :value="day.dateStr">
+                  {{ day.dateStr }} ({{ day.dayOfWeek }})
+                </option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[10px] text-slate-400 font-bold mb-1">名稱 / 標題</label>
+            <input type="text" v-model="scheduleForm.name" placeholder="例如：美麗海水族館" class="w-full text-sm p-2.5 bg-slate-50 border border-slate-200 rounded-xl" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[10px] text-slate-400 font-bold mb-1">營業時間 / 時間區段</label>
+              <input type="text" v-model="scheduleForm.time" placeholder="09:00 - 17:30" class="w-full text-sm p-2.5 bg-slate-50 border border-slate-200 rounded-xl" />
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-400 font-bold mb-1">門票費用 (僅景點)</label>
+              <input type="text" v-model="scheduleForm.ticket" placeholder="2000 JPY" class="w-full text-sm p-2.5 bg-slate-50 border border-slate-200 rounded-xl" />
+            </div>
+          </div>
+
+          <!-- 交通資訊 -->
+          <div class="bg-slate-50 p-3 rounded-2xl border border-slate-100">
+            <span class="text-[10px] text-slate-400 font-bold uppercase block mb-2">🚥 與上一個景點之間的交通</span>
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="block text-[9px] text-slate-400 mb-1">交通方式</label>
+                <select v-model="scheduleForm.transport.type" class="w-full text-xs p-2 bg-white border border-slate-200 rounded-lg">
+                  <option value="none">無 (航班或首站)</option>
+                  <option value="walking">步行 🚶</option>
+                  <option value="transit">大眾運輸 🚌</option>
+                  <option value="driving">自駕開車 🚗</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[9px] text-slate-400 mb-1">交通時長</label>
+                <input type="text" v-model="scheduleForm.transport.duration" placeholder="20 mins" class="w-full text-xs p-2 bg-white border border-slate-200 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-[9px] text-slate-400 mb-1">交通花費</label>
+                <input type="text" v-model="scheduleForm.transport.price" placeholder="300 JPY" class="w-full text-xs p-2 bg-white border border-slate-200 rounded-lg" />
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[10px] text-slate-400 font-bold mb-1">導航搜尋關鍵字 / Google Maps 連結</label>
+            <input type="text" v-model="scheduleForm.mapKeyword" placeholder="地標名稱 (例如: 美麗海水族館) 或地圖網址" class="w-full text-sm p-2.5 bg-slate-50 border border-slate-200 rounded-xl" />
+          </div>
+
+          <div>
+            <label class="block text-[10px] text-slate-400 font-bold mb-1">特色 & 備註</label>
+            <textarea v-model="scheduleForm.notes" rows="3" placeholder="備註、活動時間或行程連結..." class="w-full text-sm p-2.5 bg-slate-50 border border-slate-200 rounded-xl resize-none"></textarea>
+          </div>
+
+          <div class="flex justify-between pt-2">
+            <div>
+              <button 
+                v-if="scheduleForm.id" 
+                @click="deleteSchedule(scheduleForm.id)" 
+                class="text-xs font-bold text-rose-500 px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 transition-colors"
+              >
+                刪除行程
+              </button>
+            </div>
+            <div class="flex gap-2">
+              <button @click="showScheduleModal = false" class="text-xs font-semibold px-4 py-2 rounded-xl bg-slate-100 text-slate-500">
+                取消
+              </button>
+              <button @click="saveSchedule" class="text-xs font-bold px-5 py-2 rounded-xl bg-okinawa-ocean text-white">
+                儲存行程
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal 3: 美食 新增 / 編輯 -->
+    <div v-if="showFoodModal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-40 p-4 backdrop-blur-sm">
+      <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl max-h-[85vh] overflow-y-auto">
+        <h3 class="text-base font-bold text-slate-800 mb-4">
+          {{ foodForm.id ? '📝 編輯美食餐廳' : '🍜 新增想吃餐廳' }}
+        </h3>
+        <div class="space-y-4">
+          <div>
+            <label class="block text-[10px] text-slate-400 font-bold mb-1">餐廳名稱</label>
+            <input type="text" v-model="foodForm.name" placeholder="例如：暖暮拉麵 那霸牧志店" class="w-full text-sm p-2.5 bg-slate-50 border border-slate-200 rounded-xl" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[10px] text-slate-400 font-bold mb-1">地區</label>
+              <select v-model="foodForm.region" class="w-full text-sm p-2.5 bg-slate-50 border border-slate-200 rounded-xl">
+                <option v-for="reg in foodRegions.filter(r => r !== '全部')" :key="reg" :value="reg">{{ reg }}</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-400 font-bold mb-1">食物類型</label>
+              <input type="text" v-model="foodForm.foodType" placeholder="例如：拉麵 / 燒肉" class="w-full text-sm p-2.5 bg-slate-50 border border-slate-200 rounded-xl" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[10px] text-slate-400 font-bold mb-1">營業時間</label>
+            <input type="text" v-model="foodForm.time" placeholder="例如：11:00 - 23:00 (週三公休)" class="w-full text-sm p-2.5 bg-slate-50 border border-slate-200 rounded-xl" />
+          </div>
+
+          <div>
+            <label class="block text-[10px] text-slate-400 font-bold mb-1">官方網站連結 / 預約網址</label>
+            <input type="text" v-model="foodForm.website" placeholder="https://..." class="w-full text-sm p-2.5 bg-slate-50 border border-slate-200 rounded-xl" />
+          </div>
+
+          <div>
+            <label class="block text-[10px] text-slate-400 font-bold mb-1">導航關鍵字</label>
+            <input type="text" v-model="foodForm.mapLink" placeholder="搜尋地標或地圖連結" class="w-full text-sm p-2.5 bg-slate-50 border border-slate-200 rounded-xl" />
+          </div>
+
+          <div>
+            <label class="block text-[10px] text-slate-400 font-bold mb-1">美食備註 / 推薦品項</label>
+            <textarea v-model="foodForm.notes" rows="2" placeholder="推薦必點菜色或排隊攻略..." class="w-full text-sm p-2.5 bg-slate-50 border border-slate-200 rounded-xl resize-none"></textarea>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <input type="checkbox" id="food-starred" v-model="foodForm.isStarred" class="w-4 h-4 rounded text-okinawa-ocean" />
+            <label for="food-starred" class="text-xs font-bold text-slate-500 cursor-pointer">
+              ⭐ 加入口袋名單 (加星號標記)
+            </label>
+          </div>
+
+          <div class="flex gap-2 justify-end pt-2 border-t border-slate-100">
+            <button @click="showFoodModal = false" class="text-xs font-semibold px-4 py-2 rounded-xl bg-slate-100 text-slate-500">
+              取消
+            </button>
+            <button @click="saveFood" class="text-xs font-bold px-5 py-2 rounded-xl bg-okinawa-ocean text-white">
+              確定儲存
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal 4: 購物清單 新增 / 編輯 -->
+    <div v-if="showShoppingModal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-40 p-4 backdrop-blur-sm">
+      <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl max-h-[85vh] overflow-y-auto">
+        <h3 class="text-base font-bold text-slate-800 mb-4">
+          {{ shoppingForm.id ? '📝 編輯想購物項' : '🛒 新增購物願望' }}
+        </h3>
+        <div class="space-y-4">
+          <div>
+            <label class="block text-[10px] text-slate-400 font-bold mb-1">商品名稱</label>
+            <input type="text" v-model="shoppingForm.name" placeholder="例如：開心果夾心餅乾" class="w-full text-sm p-2.5 bg-slate-50 border border-slate-200 rounded-xl" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[10px] text-slate-400 font-bold mb-1">地區</label>
+              <select v-model="shoppingForm.region" class="w-full text-sm p-2.5 bg-slate-50 border border-slate-200 rounded-xl">
+                <option value="沖繩本島">沖繩本島</option>
+                <option value="石垣島">石垣島</option>
+                <option value="東京">東京</option>
+                <option value="不限">不限 🌍</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-400 font-bold mb-1">商品相片 (手機上傳)</label>
+              <input 
+                type="file" 
+                accept="image/*" 
+                @change="handleImageUpload" 
+                class="w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-sky-50 file:text-okinawa-ocean hover:file:bg-sky-100"
+              />
+            </div>
+          </div>
+
+          <!-- 已上傳圖片預覽 -->
+          <div v-if="shoppingForm.image" class="w-full h-24 rounded-xl overflow-hidden bg-slate-50 flex items-center justify-center border">
+            <img :src="shoppingForm.image" class="h-full object-cover" />
+          </div>
+
+          <div>
+            <label class="block text-[10px] text-slate-400 font-bold mb-1">購買地點 / 導航搜尋</label>
+            <input type="text" v-model="shoppingForm.mapLink" placeholder="例如: 東京車站一番街" class="w-full text-sm p-2.5 bg-slate-50 border border-slate-200 rounded-xl" />
+          </div>
+
+          <div>
+            <label class="block text-[10px] text-slate-400 font-bold mb-1">商品備註 (限購數量/單價等)</label>
+            <textarea v-model="shoppingForm.notes" rows="2" placeholder="備註商品細節、型號或代購者名稱..." class="w-full text-sm p-2.5 bg-slate-50 border border-slate-200 rounded-xl resize-none"></textarea>
+          </div>
+
+          <div class="flex gap-2 justify-end pt-2 border-t border-slate-100">
+            <button @click="showShoppingModal = false" class="text-xs font-semibold px-4 py-2 rounded-xl bg-slate-100 text-slate-500">
+              取消
+            </button>
+            <button @click="saveShopping" class="text-xs font-bold px-5 py-2 rounded-xl bg-okinawa-ocean text-white">
+              確定儲存
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal 5: 花費 新增 / 編輯 -->
+    <div v-if="showExpenseModal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-40 p-4 backdrop-blur-sm">
+      <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl relative">
+        <h3 class="text-base font-bold text-slate-800 mb-4">
+          {{ expenseForm.id ? '📝 編輯花費記錄' : '💸 新增旅遊花費' }}
+        </h3>
+        <div class="space-y-4">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[10px] text-slate-400 font-bold mb-1">花費類別</label>
+              <select v-model="expenseForm.category" class="w-full text-sm p-2.5 bg-slate-50 border border-slate-200 rounded-xl">
+                <option v-for="cat in expenseCategories" :key="cat" :value="cat">{{ cat }}</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-400 font-bold mb-1">花費日期</label>
+              <input type="date" v-model="expenseForm.date" class="w-full text-sm p-2 bg-slate-50 border border-slate-200 rounded-xl font-mono" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[10px] text-slate-400 font-bold mb-1">支出名稱 / 項目</label>
+            <input type="text" v-model="expenseForm.name" placeholder="例如：藥妝採購 / 一日遊費用" class="w-full text-sm p-2.5 bg-slate-50 border border-slate-200 rounded-xl" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[10px] text-slate-400 font-bold mb-1">金額</label>
+              <input type="number" v-model="expenseForm.amount" placeholder="金額數字" class="w-full text-sm p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono" />
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-400 font-bold mb-1">幣別</label>
+              <select v-model="expenseForm.currency" class="w-full text-sm p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-semibold">
+                <option value="JPY">日圓 ¥ (JPY)</option>
+                <option value="HKD">港幣 $ (HKD)</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[10px] text-slate-400 font-bold mb-1">付款方式</label>
+            <div class="flex gap-4 p-1 bg-slate-50 rounded-xl">
+              <label class="flex-1 flex items-center justify-center gap-2 cursor-pointer py-1.5 rounded-lg text-xs font-bold" :class="expenseForm.paymentMethod === '現金' ? 'bg-white shadow-sm text-slate-800' : 'text-slate-400'">
+                <input type="radio" value="現金" v-model="expenseForm.paymentMethod" class="hidden" />
+                💵 現金 (Cash)
+              </label>
+              <label class="flex-1 flex items-center justify-center gap-2 cursor-pointer py-1.5 rounded-lg text-xs font-bold" :class="expenseForm.paymentMethod === '信用卡' ? 'bg-white shadow-sm text-slate-800' : 'text-slate-400'">
+                <input type="radio" value="信用卡" v-model="expenseForm.paymentMethod" class="hidden" />
+                💳 信用卡 (Card)
+              </label>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[10px] text-slate-400 font-bold mb-1">備註 / 明細</label>
+            <input type="text" v-model="expenseForm.notes" placeholder="例如：幫朋友代購、刷卡2%回饋..." class="w-full text-sm p-2.5 bg-slate-50 border border-slate-200 rounded-xl" />
+          </div>
+
+          <div class="flex gap-2 justify-end pt-2 border-t border-slate-100">
+            <button @click="showExpenseModal = false" class="text-xs font-semibold px-4 py-2 rounded-xl bg-slate-100 text-slate-500">
+              取消
+            </button>
+            <button @click="saveExpense" class="text-xs font-bold px-5 py-2 rounded-xl bg-okinawa-ocean text-white">
+              確定儲存
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const { createApp, ref, computed, onMounted, nextTick } = Vue;
+
+    createApp({
+      setup() {
+        // 分頁與標籤
+        const activeTab = ref('schedule');
+        const tabs = [
+          { id: 'prep', name: '行前準備', icon: 'check-square' },
+          { id: 'schedule', name: '每日行程', icon: 'map-pin' },
+          { id: 'info', name: '旅遊資訊', icon: 'info' },
+          { id: 'food', name: '想吃美食', icon: 'utensils' },
+          { id: 'shopping', name: '購物願望', icon: 'shopping-bag' },
+          { id: 'expenses', name: '記帳花費', icon: 'credit-card' },
+        ];
+
+        // 匯率
+        const exchangeRate = 0.048; // 1 JPY = 0.048 HKD 參考
+        const jpyAmount = ref(1000);
+        const hkdAmount = ref(48);
+
+        const calcExchange = (source) => {
+          if (source === 'jpy') {
+            hkdAmount.value = parseFloat((jpyAmount.value * exchangeRate).toFixed(1)) || 0;
+          } else {
+            jpyAmount.value = parseFloat((hkdAmount.value / exchangeRate).toFixed(0)) || 0;
+          }
+        };
+
+        // 1. 行前準備
+        const prepItems = ref([]);
+        const showPrepModal = ref(false);
+        const prepForm = ref({ id: '', text: '', completed: false });
+
+        const completedPrepCount = computed(() => prepItems.value.filter(item => item.completed).length);
+
+        const savePrep = () => {
+          if (!prepForm.value.text.trim()) return;
+          if (prepForm.value.id) {
+            const idx = prepItems.value.findIndex(p => p.id === prepForm.value.id);
+            if (idx !== -1) prepItems.value[idx] = { ...prepForm.value };
+          } else {
+            prepItems.value.push({
+              id: 'prep-' + Date.now(),
+              text: prepForm.value.text,
+              completed: false
+            });
+          }
+          saveData();
+          showPrepModal.value = false;
+          nextTick(() => lucide.createIcons());
+        };
+
+        const editPrep = (item) => {
+          prepForm.value = { ...item };
+          showPrepModal.value = true;
+        };
+
+        const deletePrep = (id) => {
+          if (confirm('確定要刪除此準備事項嗎？')) {
+            prepItems.value = prepItems.value.filter(p => p.id !== id);
+            saveData();
+          }
+        };
+
+        // 2. 每日行程表
+        const selectedDate = ref('17/7');
+        const scheduleDays = [
+          { dateStr: '17/7', dayOfWeek: 'Fri', dayNum: '17', month: '7月' },
+          { dateStr: '18/7', dayOfWeek: 'Sat', dayNum: '18', month: '7月' },
+          { dateStr: '19/7', dayOfWeek: 'Sun', dayNum: '19', month: '7月' },
+          { dateStr: '20/7', dayOfWeek: 'Mon', dayNum: '20', month: '7月' },
+          { dateStr: '21/7', dayOfWeek: 'Tue', dayNum: '21', month: '7月' },
+          { dateStr: '22/7', dayOfWeek: 'Wed', dayNum: '22', month: '7月' },
+          { dateStr: '23/7', dayOfWeek: 'Thu', dayNum: '23', month: '7月' },
+          { dateStr: '24/7', dayOfWeek: 'Fri', dayNum: '24', month: '7月' },
+          { dateStr: '25/7', dayOfWeek: 'Sat', dayNum: '25', month: '7月' },
+          { dateStr: '26/7', dayOfWeek: 'Sun', dayNum: '26', month: '7月' },
+          { dateStr: '27/7', dayOfWeek: 'Mon', dayNum: '27', month: '7月' },
+          { dateStr: '28/7', dayOfWeek: 'Tue', dayNum: '28', month: '7月' },
+        ];
+
+        const fullSchedule = ref({});
+        const showScheduleModal = ref(false);
+        const scheduleDateKey = ref('17/7');
+        const scheduleForm = ref({
+          id: '',
+          category: '景點',
+          name: '',
+          time: '',
+          transport: { type: 'walking', duration: '', price: '' },
+          ticket: '',
+          notes: '',
+          mapKeyword: ''
+        });
+
+        const currentDayItems = computed(() => fullSchedule.value[selectedDate.value] || []);
+
+        const getWeatherInfo = (date) => {
+          const forecasts = {
+            '17/7': { icon: '☀️', temp: '29°C - 32°C', desc: '晴朗酷熱', location: '那霸 (Okinawa)' },
+            '18/7': { icon: '🌤️', temp: '28°C - 31°C', desc: '晴時多雲', location: '北谷 (American Village)' },
+            '19/7': { icon: '☀️', temp: '29°C - 33°C', desc: '晴空萬里', location: '美麗海 (Motobu)' },
+            '20/7': { icon: '🌦️', temp: '27°C - 30°C', desc: '多雲短暫陣雨', location: '南城市 (Okinawa World)' },
+            '21/7': { icon: '☀️', temp: '30°C - 34°C', desc: '艷陽高照', location: '石垣島 (Ishigaki)' },
+            '22/7': { icon: '☀️', temp: '30°C - 33°C', desc: '晴空萬里', location: '川平灣 (Kabira)' },
+            '23/7': { icon: '🌤️', temp: '29°C - 32°C', desc: '微風宜人', location: '青之洞 (Ishigaki)' },
+            '24/7': { icon: '☀️', temp: '31°C - 34°C', desc: '蔚藍晴空', location: '竹富島 (Taketomi)' },
+            '25/7': { icon: '☁️', temp: '26°C - 30°C', desc: '多雲舒適', location: '東京京橋 (Tokyo)' },
+            '26/7': { icon: '☀️', temp: '25°C - 29°C', desc: '晴朗微風', location: '熱海 (Atami)' },
+            '27/7': { icon: '🌤️', temp: '27°C - 31°C', desc: '晴朗午後有雲', location: '迪士尼樂園 (Chiba)' },
+            '28/7': { icon: '🌦️', temp: '26°C - 29°C', desc: '偶陣雨', location: '池袋 (Tokyo)' },
+          };
+          return forecasts[date] || { icon: '☀️', temp: '28°C', desc: '晴朗', location: '日本' };
+        };
+
+        const getCategoryBadgeClass = (category) => {
+          const mapping = {
+            '景點': 'bg-sky-50 text-sky-600',
+            '住宿': 'bg-emerald-50 text-emerald-600',
+            '美食': 'bg-amber-50 text-amber-600',
+            '購物': 'bg-indigo-50 text-indigo-600',
+            '航班': 'bg-rose-50 text-rose-600',
+            '其他': 'bg-slate-50 text-slate-600',
+          };
+          return mapping[category] || 'bg-slate-100 text-slate-600';
+        };
+
+        // 計算行程首站出發自前一日住宿的飯店
+        const getFirstItemTransit = (date) => {
+          const transits = {
+            '18/7': '那霸蘭塔納酒店 🚶 12分 ➔ 旅の終わりの朝ごはん',
+            '19/7': '那霸蘭塔納酒店 🚌 15分 ➔ 縣廳前一日遊集合點',
+            '20/7': '那霸蘭塔納酒店 🚶 5分 ➔ Pork Tamago 飯糰',
+            '22/7': 'ANA洲際酒店 🚌 35分 ➔ 川平灣玻璃船',
+            '23/7': 'ANA洲際酒店 🚗 15分 ➔ 離島碼頭 check-out 寄存行李',
+            '24/7': '東中國海酒店 🚶 5分 ➔ 離島碼頭出海港',
+            '26/7': '東京穎特飯店 🚶 10分 ➔ 東京車站搭乘新幹線',
+            '27/7': '東京穎特飯店 🚌 30分 ➔ 東京迪士尼樂園',
+            '28/7': '東京穎特飯店 🚌 20分 ➔ 池袋太陽城',
+          };
+          return transits[date] || '';
+        };
+
+        const openAddScheduleModal = () => {
+          scheduleDateKey.value = selectedDate.value;
+          scheduleForm.value = {
+            id: '',
+            category: '景點',
+            name: '',
+            time: '',
+            transport: { type: 'walking', duration: '', price: '' },
+            ticket: '',
+            notes: '',
+            mapKeyword: ''
+          };
+          showScheduleModal.value = true;
+        };
+
+        const editSchedule = (item) => {
+          scheduleDateKey.value = selectedDate.value;
+          scheduleForm.value = JSON.parse(JSON.stringify(item));
+          if (!scheduleForm.value.transport) {
+            scheduleForm.value.transport = { type: 'walking', duration: '', price: '' };
+          }
+          showScheduleModal.value = true;
+        };
+
+        const saveSchedule = () => {
+          if (!scheduleForm.value.name.trim()) return;
+          
+          const items = fullSchedule.value[scheduleDateKey.value] || [];
+
+          if (scheduleForm.value.id) {
+            const idx = items.findIndex(i => i.id === scheduleForm.value.id);
+            if (idx !== -1) {
+              items[idx] = { ...scheduleForm.value };
+            }
+          } else {
+            // 新增時自動算出一段隨機交通時長 (5~30 mins) 作為示範
+            if (items.length > 0 && scheduleForm.value.transport.type !== 'none' && !scheduleForm.value.transport.duration) {
+              const types = ['walking', 'transit', 'driving'];
+              const randType = types[Math.floor(Math.random() * types.length)];
+              scheduleForm.value.transport.type = randType;
+              scheduleForm.value.transport.duration = (Math.floor(Math.random() * 5) * 5 + 10) + ' mins';
+              scheduleForm.value.transport.price = randType === 'walking' ? '' : (Math.floor(Math.random() * 3) * 150 + 150) + ' JPY';
+            }
+            scheduleForm.value.id = 'sch-' + Date.now();
+            items.push({ ...scheduleForm.value });
+          }
+
+          fullSchedule.value[scheduleDateKey.value] = items;
+          saveData();
+          showScheduleModal.value = false;
+          nextTick(() => lucide.createIcons());
+        };
+
+        const deleteSchedule = (id) => {
+          if (confirm('確定要刪除這筆行程嗎？')) {
+            const items = fullSchedule.value[scheduleDateKey.value] || [];
+            fullSchedule.value[scheduleDateKey.value] = items.filter(i => i.id !== id);
+            saveData();
+            showScheduleModal.value = false;
+          }
+        };
+
+        const moveSchedule = (index, direction) => {
+          const items = fullSchedule.value[selectedDate.value];
+          if (!items) return;
+          const targetIndex = index + direction;
+          if (targetIndex < 0 || targetIndex >= items.length) return;
+
+          // 交換元素
+          const temp = items[index];
+          items[index] = items[targetIndex];
+          items[targetIndex] = temp;
+
+          fullSchedule.value[selectedDate.value] = [...items];
+          saveData();
+        };
+
+        // 3. 旅遊資訊
+        const flights = ref([]);
+        const accommodations = ref([]);
+
+        // 4. 想吃美食
+        const foodItems = ref([]);
+        const showFoodModal = ref(false);
+        const selectedFoodRegion = ref('全部');
+        const showStarredOnly = ref(false);
+        const foodRegions = ['全部', '國際通', '瀨長島', '美國村', 'parco city', '沖繩文化王國', '石垣島市中心', 'ANA附近', '川平灣', '竹富島', '東京車站', '熱海', '東京Disneyland', '東京市內', '其他'];
+        const foodForm = ref({
+          id: '', name: '', region: '國際通', foodType: '', time: '', mapLink: '', website: '', notes: '', isStarred: false
+        });
+
+        const filteredFoods = computed(() => {
+          return foodItems.value.filter(item => {
+            const regionMatch = selectedFoodRegion.value === '全部' || item.region === selectedFoodRegion.value;
+            const starredMatch = !showStarredOnly.value || item.isStarred;
+            return regionMatch && starredMatch;
+          });
+        });
+
+        const toggleStarFood = (id) => {
+          const idx = foodItems.value.findIndex(f => f.id === id);
+          if (idx !== -1) {
+            foodItems.value[idx].isStarred = !foodItems.value[idx].isStarred;
+            saveData();
+          }
+        };
+
+        const openAddFoodModal = () => {
+          foodForm.value = {
+            id: '', name: '', region: '國際通', foodType: '', time: '', mapLink: '', website: '', notes: '', isStarred: false
+          };
+          showFoodModal.value = true;
+        };
+
+        const editFood = (item) => {
+          foodForm.value = JSON.parse(JSON.stringify(item));
+          showFoodModal.value = true;
+        };
+
+        const saveFood = () => {
+          if (!foodForm.value.name.trim()) return;
+          if (foodForm.value.id) {
+            const idx = foodItems.value.findIndex(f => f.id === foodForm.value.id);
+            if (idx !== -1) foodItems.value[idx] = { ...foodForm.value };
+          } else {
+            foodForm.value.id = 'food-' + Date.now();
+            foodItems.value.push({ ...foodForm.value });
+          }
+          saveData();
+          showFoodModal.value = false;
+        };
+
+        const deleteFood = (id) => {
+          if (confirm('確定要從美食名單中刪除嗎？')) {
+            foodItems.value = foodItems.value.filter(f => f.id !== id);
+            saveData();
+          }
+        };
+
+        // 5. 購物清單
+        const shoppingItems = ref([]);
+        const showShoppingModal = ref(false);
+        const shoppingForm = ref({
+          id: '', name: '', region: '沖繩本島', image: '', mapLink: '', notes: ''
+        });
+
+        const handleImageUpload = (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (event) => {
+            shoppingForm.value.image = event.target.result; // 保存 Base64 格式
+          };
+          reader.readAsDataURL(file);
+        };
+
+        const openAddShoppingModal = () => {
+          shoppingForm.value = { id: '', name: '', region: '沖繩本島', image: '', mapLink: '', notes: '' };
+          showShoppingModal.value = true;
+        };
+
+        const editShopping = (item) => {
+          shoppingForm.value = JSON.parse(JSON.stringify(item));
+          showShoppingModal.value = true;
+        };
+
+        const saveShopping = () => {
+          if (!shoppingForm.value.name.trim()) return;
+          if (shoppingForm.value.id) {
+            const idx = shoppingItems.value.findIndex(s => s.id === shoppingForm.value.id);
+            if (idx !== -1) shoppingItems.value[idx] = { ...shoppingForm.value };
+          } else {
+            shoppingForm.value.id = 'shop-' + Date.now();
+            shoppingItems.value.push({ ...shoppingForm.value });
+          }
+          saveData();
+          showShoppingModal.value = false;
+        };
+
+        const deleteShopping = (id) => {
+          if (confirm('確定要從清單中刪除此商品嗎？')) {
+            shoppingItems.value = shoppingItems.value.filter(s => s.id !== id);
+            saveData();
+          }
+        };
+
+        // 6. 花費與記帳
+        const expenses = ref([]);
+        const showExpenseModal = ref(false);
+        const expenseCategories = ['交通', '飲食', '住宿', '門票', '購物', '其他'];
+        const expenseForm = ref({
+          id: '', category: '飲食', name: '', date: '', amount: 0, currency: 'JPY', paymentMethod: '現金', notes: ''
+        });
+
+        const sortedExpenses = computed(() => {
+          return [...expenses.value].sort((a, b) => b.date.localeCompare(a.date));
+        });
+
+        const totalExpensesJPY = computed(() => {
+          return expenses.value.reduce((total, item) => {
+            if (item.currency === 'JPY') {
+              return total + item.amount;
+            } else {
+              return total + (item.amount / exchangeRate);
+            }
+          }, 0);
+        });
+
+        const totalExpensesHKD = computed(() => {
+          return expenses.value.reduce((total, item) => {
+            if (item.currency === 'HKD') {
+              return total + item.amount;
+            } else {
+              return total + (item.amount * exchangeRate);
+            }
+          }, 0);
+        });
+
+        const getExpensePercentage = (category) => {
+          const total = totalExpensesJPY.value;
+          if (total === 0) return 0;
+          const catTotal = expenses.value.reduce((t, item) => {
+            if (item.category !== category) return t;
+            return t + (item.currency === 'JPY' ? item.amount : item.amount / exchangeRate);
+          }, 0);
+          return Math.round((catTotal / total) * 100);
+        };
+
+        const getExpenseCategoryColor = (category) => {
+          const colors = {
+            '交通': 'bg-sky-400 text-sky-600',
+            '飲食': 'bg-amber-400 text-amber-600',
+            '住宿': 'bg-emerald-400 text-emerald-600',
+            '門票': 'bg-indigo-400 text-indigo-600',
+            '購物': 'bg-pink-400 text-pink-600',
+            '其他': 'bg-slate-400 text-slate-600',
+          };
+          return colors[category] || 'bg-slate-400';
+        };
+
+        const openAddExpenseModal = () => {
+          const today = new Date();
+          const localDateStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+          expenseForm.value = {
+            id: '', category: '飲食', name: '', date: localDateStr, amount: 0, currency: 'JPY', paymentMethod: '現金', notes: ''
+          };
+          showExpenseModal.value = true;
+        };
+
+        const editExpense = (item) => {
+          expenseForm.value = JSON.parse(JSON.stringify(item));
+          showExpenseModal.value = true;
+        };
+
+        const saveExpense = () => {
+          if (!expenseForm.value.name.trim() || !expenseForm.value.amount) return;
+          if (expenseForm.value.id) {
+            const idx = expenses.value.findIndex(e => e.id === expenseForm.value.id);
+            if (idx !== -1) expenses.value[idx] = { ...expenseForm.value };
+          } else {
+            expenseForm.value.id = 'exp-' + Date.now();
+            expenses.value.push({ ...expenseForm.value });
+          }
+          saveData();
+          showExpenseModal.value = false;
+        };
+
+        const deleteExpense = (id) => {
+          if (confirm('確定要刪除此筆記帳明細嗎？')) {
+            expenses.value = expenses.value.filter(e => e.id !== id);
+            saveData();
+          }
+        };
+
+        // 本地儲存 Persistence
+        const saveData = () => {
+          localStorage.setItem('okinawa_prep', JSON.stringify(prepItems.value));
+          localStorage.setItem('okinawa_schedule', JSON.stringify(fullSchedule.value));
+          localStorage.setItem('okinawa_food', JSON.stringify(foodItems.value));
+          localStorage.setItem('okinawa_shopping', JSON.stringify(shoppingItems.value));
+          localStorage.setItem('okinawa_expenses', JSON.stringify(expenses.value));
+        };
+
+        const loadData = () => {
+          const savedPrep = localStorage.getItem('okinawa_prep');
+          const savedSchedule = localStorage.getItem('okinawa_schedule');
+          const savedFood = localStorage.getItem('okinawa_food');
+          const savedShopping = localStorage.getItem('okinawa_shopping');
+          const savedExpenses = localStorage.getItem('okinawa_expenses');
+
+          // 如果 localStorage 中有資料就載入，沒有就用 pre-seeded 的初始資料
+          prepItems.value = savedPrep ? JSON.parse(savedPrep) : [];
+          fullSchedule.value = savedSchedule ? JSON.parse(savedSchedule) : {};
+          foodItems.value = savedFood ? JSON.parse(savedFood) : [];
+          shoppingItems.value = savedShopping ? JSON.parse(savedShopping) : [];
+          expenses.value = savedExpenses ? JSON.parse(savedExpenses) : [];
+
+          // 初始航班與住宿資訊
+          flights.value = [
+            { id: 'f-1', date: '17/7/2026', flightNo: 'UO842', from: 'HKG', to: 'OKA', duration: '2 hr 40 min', time: '07:00 - 10:40' },
+            { id: 'f-2', date: '21/7/2026', flightNo: 'NH1765', from: 'OKA', to: 'ISG', duration: '1 hr', time: '09:25 - 10:25 (Terminal D)' },
+            { id: 'f-3', date: '25/7/2026', flightNo: 'JL972', from: 'ISG', to: 'HND', duration: '2 hr 55 min', time: '11:00 - 13:55 (羽田)' },
+            { id: 'f-4', date: '28/7/2026', flightNo: 'UO871', from: 'NRT', to: 'HKG', duration: '4 hr 55 min', time: '17:05 - 21:00 (成田 T2)' },
+          ];
+
+          accommodations.value = [
+            { id: 'acc-1', dates: '17/7/2026 - 21/7/2026', nights: 4, name: '那霸國際通街蘭塔納酒店 (Hotel Lantana Naha Kokusai St)', phone: '+81 98-862-3211', address: '2-8-1 Matsuo, Naha, Okinawa 900-0014, Japan', mapLink: 'https://maps.google.com/?q=Hotel+Lantana+Naha+Kokusai+St' },
+            { id: 'acc-2', dates: '21/7/2026 - 23/7/2026', nights: 2, name: '石垣島全日空洲際度假酒店 (ANA InterContinental Ishigaki Resort)', phone: '+81 980-88-7111', address: '354-1 Maezato, Ishigaki, Okinawa 907-0002, Japan', mapLink: 'https://maps.google.com/?q=ANA+InterContinental+Ishigaki+Resort+By+IHG' },
+            { id: 'acc-3', dates: '23/7/2026 - 25/7/2026', nights: 2, name: '石垣島東中國海酒店 (ISHIGAKIJIMA Hotel East China Sea)', phone: '+81 980-88-1155', address: '2-8 Misakicho, Ishigaki, Okinawa 907-0012, Japan', mapLink: 'https://maps.google.com/?q=ISHIGAKIJIMA+Hotel+East+China+Sea' },
+            { id: 'acc-4', dates: '25/7/2026 - 28/7/2026', nights: 3, name: '東京京橋 穎特飯店 (Hotel Intergate Tokyo Kyobashi)', phone: '+81 3-6228-7840', address: '3-7-8 Kyobashi, Chuo City, Tokyo 104-0031, Japan', mapLink: 'https://maps.google.com/?q=Hotel+Intergate+Tokyo+Kyobashi' },
+          ];
+
+          // 預設資料填充 (如果 localStorage 為空)
+          if (prepItems.value.length === 0) {
+            prepItems.value = [
+              {
+                "id": "prep-1",
+                "text": "確認護照效期大於6個月（HKG & JPN）",
+                "completed": true
+              },
+              {
+                "id": "prep-2",
+                "text": "兌換日圓現金（沖繩、石垣島部分店家需現金）",
+                "completed": true
+              },
+              {
+                "id": "prep-3",
+                "text": "購買/確認日本上網卡（eSIM 或實體 SIM 卡）",
+                "completed": false
+              },
+              {
+                "id": "prep-4",
+                "text": "預訂 Klook 沖繩北部一日遊行程 (08:00 A線縣廳前集合)",
+                "completed": true
+              },
+              {
+                "id": "prep-5",
+                "text": "預訂 Klook 石垣島紅樹林獨木舟 + 青之洞浮潛",
+                "completed": false
+              },
+              {
+                "id": "prep-6",
+                "text": "預約竹富島水牛車導覽（包船票、預約定）",
+                "completed": false
+              },
+              {
+                "id": "prep-7",
+                "text": "填寫 Visit Japan Web 申報入境（QR Code 截圖備份）",
+                "completed": false
+              },
+              {
+                "id": "prep-8",
+                "text": "預訂東京迪士尼樂園門票 & 晴空塔 Chiikawa 活動門票",
+                "completed": false
+              }
+            ];
+          }
+          if (foodItems.value.length === 0) {
+            foodItems.value = [
+              {
+                "id": "food-ot1",
+                "name": "御菓子御殿 國際通松尾店",
+                "region": "國際通",
+                "foodType": "伴手禮 / 紅芋甜點",
+                "time": "09:00 - 22:00",
+                "mapLink": "https://maps.google.com/?q=御菓子御殿+國際通松尾店",
+                "website": "https://www.okashigoten.co.jp/",
+                "notes": "沖繩最有名紅芋甜點，招牌元祖紅芋塔必買！現場可看見製作過程。",
+                "isStarred": true
+              },
+              {
+                "id": "food-ot2",
+                "name": "塩屋 國際通店",
+                "region": "國際通",
+                "foodType": "鹽味雪糕 / 雪鹽專門店",
+                "time": "10:00 - 21:00",
+                "mapLink": "https://maps.google.com/?q=塩屋+國際通店",
+                "website": "https://www.ma-suya.net/",
+                "notes": "經典雪鹽牛奶霜淇淋，提供多種特色調味鹽（抹茶鹽、扶桑花鹽等）可自由添加。",
+                "isStarred": true
+              },
+              {
+                "id": "food-ot3",
+                "name": "福木屋 (Fukugiya) 年輪蛋糕",
+                "region": "國際通",
+                "foodType": "年輪蛋糕 / 甜點",
+                "time": "10:00 - 20:00",
+                "mapLink": "https://maps.google.com/?q=ふくぎや+國際通",
+                "website": "https://fukugiya.com/",
+                "notes": "沖繩在地蜂蜜、紅芋與黑糖製成的現烤年輪蛋糕，外脆內軟香氣濃郁。",
+                "isStarred": false
+              },
+              {
+                "id": "food-ot4",
+                "name": "Calbee+ 沖繩國際通店",
+                "region": "國際通",
+                "foodType": "現炸薯條 / 零食",
+                "time": "10:00 - 20:30",
+                "mapLink": "https://maps.google.com/?q=Calbee+Plus+沖繩國際通店",
+                "website": "https://www.calbee.co.jp/calbeeplus/",
+                "notes": "沖繩限定現炸三色薯條、黑糖/紅芋風味薯片，熱騰騰超好吃。",
+                "isStarred": false
+              },
+              {
+                "id": "food-ot5",
+                "name": "第一牧志公設市場",
+                "region": "國際通",
+                "foodType": "海鮮、沖繩料理、熟食",
+                "time": "08:00 - 21:00 (每月第四個星期日公休)",
+                "mapLink": "https://maps.google.com/?q=第一牧志公設市場",
+                "website": "https://makishi-public-market.jp/",
+                "notes": "沖繩人的廚房！一樓挑選生猛海鮮，二樓可付費代客料理，體驗最接地氣美食。",
+                "isStarred": true
+              },
+              {
+                "id": "food-ot6",
+                "name": "世界一のアップルパイ 沖縄 ミレメーレ (Mille Mele)",
+                "region": "國際通",
+                "foodType": "蘋果派 / 甜點",
+                "time": "11:00 - 21:00",
+                "mapLink": "https://maps.google.com/?q=Mille+Mele+Okinawa",
+                "website": "https://millemele.com/",
+                "notes": "主打世界第一的蘋果派，酥脆千層派皮包裹香濃卡士達醬與多汁蘋果肉。",
+                "isStarred": false
+              },
+              {
+                "id": "food-ot7",
+                "name": "Pork Tamago Onigiri Makishi Market",
+                "region": "國際通",
+                "foodType": "豬肉蛋飯糰",
+                "time": "07:00 - 19:00",
+                "mapLink": "https://maps.google.com/?q=Pork+Tamago+Onigiri+Makishi+Market",
+                "website": "https://porktamago.com/",
+                "notes": "經典炸蝦/苦瓜豬肉蛋飯糰，沖繩必吃人氣排隊名店！",
+                "isStarred": true
+              },
+              {
+                "id": "food-ot8",
+                "name": "Ryukyu Kashi-Dokoro Ryugu (琉球菓子処 琉宮)",
+                "region": "國際通",
+                "foodType": "沙翁 / 菠蘿汁 / 甜點",
+                "time": "10:00 - 18:30 (週四公休)",
+                "mapLink": "https://maps.google.com/?q=琉球菓子処+琉宮",
+                "website": "https://ryugu.okinawa/",
+                "notes": "傳統沖繩開翁（Sata Andagi）與濃郁鮮榨菠蘿汁，椰香黑糖味絕配。",
+                "isStarred": false
+              },
+              {
+                "id": "food-ot9",
+                "name": "花商 花生豆腐專門店 (本店)",
+                "region": "國際通",
+                "foodType": "花生豆腐 / 沖繩小吃",
+                "time": "10:00 - 19:00 (賣完即止)",
+                "mapLink": "https://maps.google.com/?q=花生豆腐専門店+花商",
+                "website": "https://www.tofu-hanasho.com/",
+                "notes": "口感極致綿密Q彈，充滿濃郁花生香氣，配上特製甜醬油驚為天人。",
+                "isStarred": true
+              },
+              {
+                "id": "food-ot10",
+                "name": "福助の玉子焼き 久茂地店",
+                "region": "國際通",
+                "foodType": "厚蛋燒飯糰 / 玉子燒",
+                "time": "10:00 - 20:00",
+                "mapLink": "https://maps.google.com/?q=福助の玉子焼き+久茂地店",
+                "website": "",
+                "notes": "超厚切軟嫩爆汁厚蛋燒，搭配午餐肉的厚蛋燒飯糰，極受歡迎。",
+                "isStarred": false
+              },
+              {
+                "id": "food-ot11",
+                "name": "琉球牛乳餅專賣店",
+                "region": "國際通",
+                "foodType": "牛奶餅乾 / 甜點伴手禮",
+                "time": "09:30 - 21:30",
+                "mapLink": "https://maps.google.com/?q=琉球牛乳餅+國際通",
+                "website": "",
+                "notes": "香濃香脆的沖繩限定牛乳夾心餅，包裝可愛，送禮首選。",
+                "isStarred": false
+              },
+              {
+                "id": "food-ot12",
+                "name": "Fontana Gelato (字體冰淇淋)",
+                "region": "國際通",
+                "foodType": "義式手工冰淇淋",
+                "time": "10:30 - 21:30",
+                "mapLink": "https://maps.google.com/?q=Fontana+Gelato+Okinawa",
+                "website": "",
+                "notes": "繽紛網美冰淇淋店！極力推薦「沖繩紫薯味」與「雙色蘇打汽水味」。",
+                "isStarred": true
+              },
+              {
+                "id": "food-ot13",
+                "name": "彥パレット店 (うなぎ専門店 彦)",
+                "region": "國際通",
+                "foodType": "頂級鰻魚飯",
+                "time": "11:30 - 21:00",
+                "mapLink": "https://maps.google.com/?q=うなぎ専門店+彦+パレット店",
+                "website": "",
+                "notes": "位於 Palette Kumoji 百貨內，現烤蒲燒鰻魚外焦裡嫩，醬汁下飯。",
+                "isStarred": false
+              },
+              {
+                "id": "food-ot14",
+                "name": "沖繩麵 EIBUN (Okinawa Soba EIBUN)",
+                "region": "國際通",
+                "foodType": "新派沖繩麵 / 沖繩蕎麥",
+                "time": "11:00 - 16:00 (賣完即止)",
+                "mapLink": "https://maps.google.com/?q=Okinawa+Soba+EIBUN",
+                "website": "",
+                "notes": "新一代高人氣沖繩麵！特製炙燒軟骨豬肉與自選麵體（如生麵、墨魚汁麵）。",
+                "isStarred": true
+              },
+              {
+                "id": "food-ot15",
+                "name": "udon indigo (饂飩 藍)",
+                "region": "國際通",
+                "foodType": "手打烏龍麵",
+                "time": "11:30 - 19:00 (週一公休)",
+                "mapLink": "https://maps.google.com/?q=udon+indigo+Naha",
+                "website": "",
+                "notes": "文青風格手打烏龍麵，麵條極具彈性，湯頭清雅澄澈。",
+                "isStarred": false
+              },
+              {
+                "id": "food-ot16",
+                "name": "Mazemen Mahoroba (まぜ麺 マホロバ)",
+                "region": "國際通",
+                "foodType": "日式拌麵 / 辛肉燥拌麵",
+                "time": "11:00 - 21:30",
+                "mapLink": "https://maps.google.com/?q=Mazemen+Mahoroba",
+                "website": "",
+                "notes": "招牌日式辣肉燥拌麵，香濃過癮，吃完後加入一小口白飯（追飯）是靈魂。",
+                "isStarred": true
+              },
+              {
+                "id": "food-ot17",
+                "name": "Kushiyaki Can (串焼き 缶)",
+                "region": "國際通",
+                "foodType": "串燒 / 居酒屋",
+                "time": "17:30 - 00:00",
+                "mapLink": "https://maps.google.com/?q=串焼き+缶+Naha",
+                "website": "",
+                "notes": "溫馨復古風居酒屋，現烤串燒炭香十足，沖繩泡盛調酒推薦。",
+                "isStarred": false
+              },
+              {
+                "id": "food-ot18",
+                "name": "暖暮拉麵 那霸牧志店",
+                "region": "國際通",
+                "foodType": "九州豚骨拉麵",
+                "time": "10:00 - 02:00",
+                "mapLink": "https://maps.google.com/?q=暖暮拉麵+那霸牧志店",
+                "website": "http://danbo.jp/",
+                "notes": "曾榮獲九州拉麵大選第一名，湯頭濃郁，營業至深夜 2 點，宵夜首選。",
+                "isStarred": true
+              },
+              {
+                "id": "food-ot19",
+                "name": "琉球おばんざいつかや (御膳)",
+                "region": "國際通",
+                "foodType": "沖繩家庭御膳 / 小菜料理",
+                "time": "09:00 - 15:30, 17:00 - 22:00 (週日公休)",
+                "mapLink": "https://maps.google.com/?q=琉球おばんざいつかや",
+                "website": "https://www.hotpepper.jp/strJ003958579/",
+                "notes": "提供多款精緻沖繩地方小菜御膳，注重時令食材。",
+                "isStarred": true
+              },
+              {
+                "id": "food-ot20",
+                "name": "沖縄とんかつ小やじ那覇店 (炸豬排)",
+                "region": "國際通",
+                "foodType": "日式炸豬排",
+                "time": "11:00 - 20:00 (週三公休, 週日僅供應午餐)",
+                "mapLink": "https://maps.google.com/?q=沖縄とんかつ小やじ那覇店",
+                "website": "",
+                "notes": "主打沖繩縣產豬肉的酥脆炸豬排，肉質粉嫩多汁，外皮輕盈。",
+                "isStarred": false
+              },
+              {
+                "id": "food-ot21",
+                "name": "旅の終わりの朝ごはん 美栄橋本店",
+                "region": "國際通",
+                "foodType": "精緻朝食 / 飯糰",
+                "time": "08:00 - 14:00",
+                "mapLink": "https://maps.google.com/?q=旅の終わりの朝ごはん+美栄橋本店",
+                "website": "",
+                "notes": "「旅程結束前的早餐」，提供精緻配菜與頂級白米現包飯糰。",
+                "isStarred": true
+              },
+              {
+                "id": "food-ot22",
+                "name": "食彩酒房 まつomoto (Matsumoto)",
+                "region": "國際通",
+                "foodType": "阿古豬 (Agu) 火鍋 / 刷刷鍋",
+                "time": "17:00 - 22:00",
+                "mapLink": "https://maps.google.com/?q=食彩酒房+まつもと",
+                "website": "https://tabelog.com/okinawa/A4701/A470101/47001460/",
+                "notes": "沖繩最負盛名的阿古豬火鍋名店！肉質帶甜無雜味，必須提前數週預約！",
+                "isStarred": true
+              },
+              {
+                "id": "food-ot23",
+                "name": "JEF Sunrise Naha (JEF 太陽城那霸店)",
+                "region": "國際通",
+                "foodType": "沖繩本土速食 / 苦瓜漢堡",
+                "time": "09:00 - 20:00",
+                "mapLink": "https://maps.google.com/?q=JEF+Sunrise+Naha",
+                "website": "http://jefokinawa.co.jp/",
+                "notes": "沖繩特有的美式漢堡店，必點招牌「苦瓜煎蛋漢堡」和「苦瓜圈」，口感獨特！",
+                "isStarred": false
+              },
+              {
+                "id": "food-ot24",
+                "name": "Agu Pork Shabu-shabu Miruku Naha (みるく 那覇店)",
+                "region": "國際通",
+                "foodType": "阿古豬火鍋",
+                "time": "11:30 - 15:00, 17:00 - 23:00",
+                "mapLink": "https://maps.google.com/?q=Agu+Pork+Shabu-shabu+Miruku+Naha",
+                "website": "",
+                "notes": "高質感阿古豬刷刷鍋，特製金黃湯頭極鮮甜，套餐豐富。",
+                "isStarred": false
+              },
+              {
+                "id": "food-ot25",
+                "name": "Uguisu 串燒 (うぐいす)",
+                "region": "國際通",
+                "foodType": "日式串燒 / 居酒屋",
+                "time": "17:00 - 00:00",
+                "mapLink": "https://maps.google.com/?q=うぐいす+Naha",
+                "website": "",
+                "notes": "隱密熱鬧的文青串燒店，現烤土雞串、蔬菜卷和各式精釀啤酒。",
+                "isStarred": false
+              },
+              {
+                "id": "food-ot26",
+                "name": "Ocean BOO! Naha",
+                "region": "國際通",
+                "foodType": "黑毛和牛 / 阿古豬火鍋",
+                "time": "17:00 - 22:00",
+                "mapLink": "https://maps.google.com/?q=Ocean+BOO+Naha",
+                "website": "https://ocean-boo.com/store/naha/",
+                "notes": "沖繩阿古豬與黑毛和牛高山鐵板/刷刷鍋雙享受，建議預約。",
+                "isStarred": true
+              },
+              {
+                "id": "food-ot27",
+                "name": "甘味處 萬丸 那霸泉崎店",
+                "region": "國際通",
+                "foodType": "日式早餐 / 吐司 / 甜品",
+                "time": "07:00 - 15:00 (週六日公休)",
+                "mapLink": "https://maps.google.com/?q=甘味処+万丸+那覇泉崎店",
+                "website": "http://www.manmaru-nagoya.com/",
+                "notes": "點飲料就送烤吐司、水煮蛋、紅豆泥的名古屋式朝食，性價比極高！",
+                "isStarred": false
+              },
+              {
+                "id": "food-ot28",
+                "name": "Shabu Shabu Minami (しゃぶしゃぶ 美波)",
+                "region": "國際通",
+                "foodType": "頂級阿古豬、石垣牛火鍋",
+                "time": "17:00 - 23:00 (週二公休)",
+                "mapLink": "https://maps.google.com/?q=しゃぶしゃぶ+美波",
+                "website": "",
+                "notes": "提供高品質阿古豬與頂級石垣牛雙重拼盤，肉片切得極有分量。",
+                "isStarred": false
+              },
+              {
+                "id": "food-ot29",
+                "name": "地鶏 焼き鳥鍋サン (Yakitori Sun)",
+                "region": "國際通",
+                "foodType": "地雞串燒 / 雞肉火鍋",
+                "time": "週五/週六 15:00-02:00, 週日 15:00-23:00, 週一 17:00-23:00",
+                "mapLink": "https://maps.google.com/?q=地鶏+焼き鳥鍋サン",
+                "website": "https://tabelog.com/tw/okinawa/A4701/A470101/47032000/",
+                "notes": "高評價炭火燒鳥與膠原蛋白雞肉鍋，湯頭極為黏稠鮮美。",
+                "isStarred": true
+              },
+              {
+                "id": "food-ot30",
+                "name": "炭火焼き鳥 鶏尽 那覇店",
+                "region": "國際通",
+                "foodType": "炭火雞肉串燒",
+                "time": "16:00 - 00:00 (週三公休)",
+                "mapLink": "https://maps.google.com/?q=炭火焼き鳥+鶏尽+那覇店",
+                "website": "https://www.instagram.com/reels/DQEdDLKEhlh/",
+                "notes": "精緻雞肉串燒，主打多個稀有部位與炭火香氣。",
+                "isStarred": false
+              },
+              {
+                "id": "food-ot31",
+                "name": "Kamechiyo Charbon (カメチヨ シャルボン)",
+                "region": "國際通",
+                "foodType": "潮流燒鳥居酒屋 / 雞串",
+                "time": "週五/週六 17:00-00:00, 週日 17:00-22:00 (週一公休)",
+                "mapLink": "https://maps.google.com/?q=Kamechiyo+Charbon",
+                "website": "https://www.instagram.com/kamechiyo_charbon/",
+                "notes": "精美炭烤燒鳥，氛圍前衛，受年輕人與網紅喜愛。",
+                "isStarred": false
+              },
+              {
+                "id": "food-ot32",
+                "name": "輕食喫茶 URAHIM",
+                "region": "國際通",
+                "foodType": "豬肉蛋飯糰 / 輕食咖啡",
+                "time": "08:00 - 18:00",
+                "mapLink": "https://maps.google.com/?q=輕食喫茶URAHIM",
+                "website": "",
+                "notes": "主打沖繩特色午餐肉蛋飯糰，配上濃郁日式奶茶。",
+                "isStarred": false
+              },
+              {
+                "id": "food-ot33",
+                "name": "國際通屋台村 (鶏男爵 / 阿古豬專門店-牧志琉)",
+                "region": "國際通",
+                "foodType": "大排檔 / 燒鳥 / 阿古豬料理",
+                "time": "11:00 - 23:00 (各攤位不同)",
+                "mapLink": "https://maps.google.com/?q=國際通屋台村",
+                "website": "http://www.okinawa-yatai.jp/",
+                "notes": "20個風格特色小吃攤相連！「雞男爵」主打極脆炸雞與烤串；「牧志琉」主打阿古豬鐵板燒與餃子。",
+                "isStarred": true
+              },
+              {
+                "id": "food-pc1",
+                "name": "吉伊卡哇餐廳 沖繩 Parco City 店 (Chiikawa Cafe)",
+                "region": "parco city",
+                "foodType": "動漫聯名主題餐廳",
+                "time": "10:00 - 22:00",
+                "mapLink": "https://maps.google.com/?q=PARCO+CITY+Okinawa",
+                "website": "https://the-guest.com/",
+                "notes": "極度夢幻的吉伊卡哇主題聯名餐點與獨家周邊，粉絲必朝聖！建議提早線上預約。",
+                "isStarred": true
+              },
+              {
+                "id": "food-pc2",
+                "name": "鳥與卵的專門店 鳥玉 巴爾科城店",
+                "region": "parco city",
+                "foodType": "日式雞肉與雞蛋專門料理",
+                "time": "10:00 - 22:00",
+                "mapLink": "https://maps.google.com/?q=鳥と卵の専門店+鳥玉+パルコシティ店",
+                "website": "http://toritama.com/",
+                "notes": "滑嫩黃金親子丼、爆漿起司歐姆蛋包飯與香脆日式炸雞塊，大人小孩都愛。",
+                "isStarred": false
+              },
+              {
+                "id": "food-pc3",
+                "name": "極味屋 (Kiwamiya) Parco City 店",
+                "region": "parco city",
+                "foodType": "現煎頂級和牛漢堡排",
+                "time": "11:00 - 22:00",
+                "mapLink": "https://maps.google.com/?q=極味屋+パルコシティ店",
+                "website": "http://www.kiwamiya.com/",
+                "notes": "在個人專屬鐵板上，用筷子切塊自由現煎伊萬里和牛漢堡排，油花與炭香噴鼻。",
+                "isStarred": true
+              },
+              {
+                "id": "food-pc4",
+                "name": "和風亭 浦添西海岸 PARCO CITY 店",
+                "region": "parco city",
+                "foodType": "日式家庭料理 / 天婦羅 / 壽司",
+                "time": "11:00 - 22:00",
+                "mapLink": "https://maps.google.com/?q=和風亭+PARCO+CITY店",
+                "website": "",
+                "notes": "沖繩著名連鎖和食，天婦羅炸得香脆不油，壽司和烏龍麵拼盤性價比極高。",
+                "isStarred": false
+              },
+              {
+                "id": "food-pc5",
+                "name": "タコライスcafe きじむなぁ (Taco Rice Cafe Kijimuna)",
+                "region": "parco city",
+                "foodType": "塔可飯 / 歐姆蛋塔可飯",
+                "time": "10:00 - 22:00",
+                "mapLink": "https://maps.google.com/?q=きじむなぁ+PARCO+CITY店",
+                "website": "https://www.omutaco.com/",
+                "notes": "沖繩名物 Taco Rice 首選！鋪上滑溜蓬鬆歐姆蛋的「Omutaco」是其金牌原創。",
+                "isStarred": true
+              },
+              {
+                "id": "food-av1",
+                "name": "貝出汁沖縄そばキセキ 美國村北谷店 (Kiseki)",
+                "region": "美國村",
+                "foodType": "貝類高湯拉麵 / 沖繩麵",
+                "time": "11:00 - 20:45 (週三公休)",
+                "mapLink": "https://maps.google.com/?q=貝出汁沖縄そばキセキ+美國村北谷店",
+                "website": "",
+                "notes": "不能預約！濃孕貝類海鮮精華熬製的高湯，配上滑溜沖繩麵，海味十足。",
+                "isStarred": true
+              },
+              {
+                "id": "food-av2",
+                "name": "Kona's Coffee 美國村店",
+                "region": "美國村",
+                "foodType": "夏威夷風早午餐 / 蝦蝦飯 / 鬆餅",
+                "time": "11:00 - 23:00",
+                "mapLink": "https://maps.google.com/?q=Kona's+Coffee+Mihama",
+                "website": "https://konas-coffee.com/",
+                "notes": "充滿熱帶島嶼感！大推薦歐胡島風味的「經典蒜香蝦蝦飯」與鋪滿鮮奶油的水果鬆餅。",
+                "isStarred": true
+              },
+              {
+                "id": "food-is1",
+                "name": "石垣島的牛奶店 (Mariana Milk 店)",
+                "region": "石垣島市中心",
+                "foodType": "海鹽牛奶雪糕 / 牛奶布丁",
+                "time": "11:00 - 21:00",
+                "mapLink": "https://maps.google.com/?q=石垣島の牛乳屋さん",
+                "website": "",
+                "notes": "石垣島著名牛奶品牌直營，必吃微鹹解膩的「石垣海鹽牛奶霜淇淋」與入口即化牛奶布丁。",
+                "isStarred": true
+              },
+              {
+                "id": "food-is2",
+                "name": "石垣市公設市場 (竹富町商店 / Bright Sparks / 牛信)",
+                "region": "石垣島市中心",
+                "foodType": "土產 / 菠蘿汁 / 鬆餅 / 石垣牛",
+                "time": "09:00 - 20:00 (週日公休)",
+                "mapLink": "https://maps.google.com/?q=Ishigaki+Public+Market",
+                "website": "",
+                "notes": "市場內必喝新鮮現榨熱帶鳳梨汁；「竹富町商店」營業10:00-18:00；「Bright Sparks」手作厚鬆餅(11:00-17:00)；「牛信」主打石垣牛烤肉。",
+                "isStarred": true
+              },
+              {
+                "id": "food-is3",
+                "name": "炭火石垣牛燒肉 - 石垣庵",
+                "region": "石垣島市中心",
+                "foodType": "頂級炭火石垣牛燒肉",
+                "time": "11:30 - 22:00",
+                "mapLink": "https://maps.google.com/?q=石垣牛焼肉+石垣庵",
+                "website": "https://tabelog.com/tw/okinawa/A4705/A470501/47019838/",
+                "notes": "主打炭火慢烤頂級A5石垣牛，油脂入口即化，雪花均勻。",
+                "isStarred": true
+              },
+              {
+                "id": "food-is4",
+                "name": "石垣島きたうち牧場 浜崎本店",
+                "region": "石垣島市中心",
+                "foodType": "自家牧場直營石垣牛燒肉",
+                "time": "11:30 - 14:30, 16:30 - 22:00",
+                "mapLink": "https://maps.google.com/?q=石垣島きたうち牧場+浜崎本店",
+                "website": "https://tabelog.com/okinawa/A4705/A470501/47000041/",
+                "notes": "自有牧場培育的頂級雌牛石垣牛，肉質熟成風味濃郁，午間套餐超劃算。",
+                "isStarred": true
+              },
+              {
+                "id": "food-is5",
+                "name": "Vanilla-Deli (香草熟食店)",
+                "region": "石垣島市中心",
+                "foodType": "豪華石垣牛漢堡",
+                "time": "週一至週五 11:00-18:00, 週六 11:30-15:00",
+                "mapLink": "https://maps.google.com/?q=Vanilla-Deli+Ishigaki",
+                "website": "",
+                "notes": "石垣牛厚實漢堡排，佐以酪梨或熔岩起司，多汁滿足。",
+                "isStarred": false
+              },
+              {
+                "id": "food-is6",
+                "name": "キミ食堂 (Kimi食堂)",
+                "region": "石垣島市中心",
+                "foodType": "味噌沖繩麵 / 八重山麵",
+                "time": "10:00 - 16:00 (週四公休)",
+                "mapLink": "https://maps.google.com/?q=キミ食堂+石垣島",
+                "website": "",
+                "notes": "石垣島老字號！獨創以特製味噌高湯煮製的八重山拉麵，風味深厚。",
+                "isStarred": false
+              },
+              {
+                "id": "food-is7",
+                "name": "Kabira Tei (カビラ亭)",
+                "region": "石垣島市中心",
+                "foodType": "煙燻石垣牛排 / 精緻燒肉",
+                "time": "11:30 - 14:00, 17:00 - 22:00 (週三公休)",
+                "mapLink": "https://maps.google.com/?q=Kabira+Tei+Ishigaki",
+                "website": "https://kabiratei.foodre.jp/",
+                "notes": "精緻典雅的高質感烤肉店，主打極品煙燻烤法式牛排。",
+                "isStarred": true
+              },
+              {
+                "id": "food-is8",
+                "name": "島之家 (しまのいえ - Shima no Ie)",
+                "region": "石垣島市中心",
+                "foodType": "八重山居酒屋",
+                "time": "18:00 - 02:00 (週日、週一公休)",
+                "mapLink": "https://maps.google.com/?q=島之家+石垣島",
+                "website": "",
+                "notes": "強烈推薦：石垣蕃薯天婦羅（炸得鬆軟甜美）、沖繩炒苦瓜及泡盛。",
+                "isStarred": true
+              },
+              {
+                "id": "food-is9",
+                "name": "石垣 鮨 北倉 (Sushi Kitakura)",
+                "region": "石垣島市中心",
+                "foodType": "高級壽司 Omakase",
+                "time": "18:00 - 22:00 (需預訂)",
+                "mapLink": "https://maps.google.com/?q=鮨+北倉+石垣島",
+                "website": "",
+                "notes": "頂級板前日式無菜單壽司，精選石垣島野生旬魚與精緻日本米。",
+                "isStarred": false
+              },
+              {
+                "id": "food-is10",
+                "name": "早餐飯糰 ぽお玉亭",
+                "region": "石垣島市中心",
+                "foodType": "沖繩飯糰 / 離島早餐",
+                "time": "07:30 - 18:30",
+                "mapLink": "https://maps.google.com/?q=ぽお玉亭+石垣島",
+                "website": "",
+                "notes": "海港碼頭旁的精緻飯糰店，飯糰米飯粒粒分明，起司蛋火軌超棒。",
+                "isStarred": false
+              },
+              {
+                "id": "food-is11",
+                "name": "海の花 (Umi no Hana)",
+                "region": "石垣島市中心",
+                "foodType": "海鮮壽司居酒屋",
+                "time": "17:00 - 03:00 (週四公休)",
+                "mapLink": "https://maps.google.com/?q=海の花+石垣島",
+                "website": "",
+                "notes": "營業至深夜的壽司居酒屋，大推生刺身拼盤和炸夜光貝。",
+                "isStarred": false
+              },
+              {
+                "id": "food-is12",
+                "name": "石垣島 ぎょうざ家 心心",
+                "region": "石垣島市中心",
+                "foodType": "脆皮石垣牛煎餃 / 餃子專門店",
+                "time": "17:00 - 22:00 (週一公休)",
+                "mapLink": "https://maps.google.com/?q=ぎょうざ家+心心",
+                "website": "",
+                "notes": "現點現包的冰花脆皮煎餃，石垣牛餡料飽滿多汁，僅接受電話預約。",
+                "isStarred": false
+              },
+              {
+                "id": "food-is13",
+                "name": "ひとし 石敢當店 (Hitoshi Sekiganto)",
+                "region": "石垣島市中心",
+                "foodType": "超高人氣海鮮居酒屋",
+                "time": "16:30 - 23:00",
+                "mapLink": "https://maps.google.com/?q=ひとし+石敢當店",
+                "website": "",
+                "notes": "石垣島排隊神店！吞拿魚（鮪魚）系列與海膽飯極致美味，電話極難打通，建議到場碰運氣。",
+                "isStarred": true
+              },
+              {
+                "id": "food-is14",
+                "name": "DINING CAFE 8DAY'S",
+                "region": "石垣島市中心",
+                "foodType": "精緻早午餐 / 西式咖啡館",
+                "time": "07:00 - 18:00 (週三公休)",
+                "mapLink": "https://maps.google.com/?q=DINING+CAFE+8DAYS+Ishigaki",
+                "website": "",
+                "notes": "超豐盛美式和法式早午餐，咖啡濃郁，環境安靜舒適。",
+                "isStarred": false
+              },
+              {
+                "id": "food-is15",
+                "name": "fluffy donut (蓬鬆甜甜圈)",
+                "region": "石垣島市中心",
+                "foodType": "手作甜甜圈 / 甜點",
+                "time": "07:00 - 15:00",
+                "mapLink": "https://maps.google.com/?q=fluffy+donut+Ishigaki",
+                "website": "",
+                "notes": "裝潢精緻的現烤甜甜圈，配上冰咖啡，開啟美好一天。",
+                "isStarred": false
+              },
+              {
+                "id": "food-ana1",
+                "name": "鮨人：迴轉壽司 (Sushi-Jin)",
+                "region": "ANA附近",
+                "foodType": "迴轉壽司 / 鮮魚料理",
+                "time": "11:00 - 22:00 (週一公休)",
+                "mapLink": "https://maps.google.com/?q=鮨人+石垣島",
+                "website": "",
+                "notes": "位於 ANA 酒店附近，性價比超高的迴轉壽司，鮮魚由當地漁港直達。",
+                "isStarred": true
+              },
+              {
+                "id": "food-ana2",
+                "name": "TRANSIT ISHIGAKIBASE",
+                "region": "ANA附近",
+                "foodType": "夏威夷蒜香蝦飯",
+                "time": "18:00 - 21:00 (週二公休)",
+                "mapLink": "https://maps.google.com/?q=TRANSIT+ISHIGAKIBASE",
+                "website": "",
+                "notes": "ANA渡假村附近的潮流美式餐車基地，大推極濃蒜香黃油蝦飯。",
+                "isStarred": false
+              },
+              {
+                "id": "food-ana3",
+                "name": "BATIDA (西班牙小酒館)",
+                "region": "ANA附近",
+                "foodType": "西班牙海鮮飯 / 酒館",
+                "time": "06:30 - 23:00",
+                "mapLink": "https://maps.google.com/?q=BATIDA+Ishigaki",
+                "website": "",
+                "notes": "ANA洲際酒店內的頂級西班牙餐廳，海鮮飯用料紮實，環境奢華。",
+                "isStarred": false
+              },
+              {
+                "id": "food-ana4",
+                "name": "石垣島 麺や とり次郎",
+                "region": "ANA附近",
+                "foodType": "濃郁雞白湯拉麵",
+                "time": "11:00 - 15:00, 17:00 - 21:00 (週二公休)",
+                "mapLink": "https://maps.google.com/?q=麺や+とり次郎+石垣島",
+                "website": "",
+                "notes": "濃厚黏稠的黃金雞白湯拉麵，雞肉叉燒軟嫩多汁。",
+                "isStarred": false
+              },
+              {
+                "id": "food-ana5",
+                "name": "和風亭 石垣シティ店",
+                "region": "ANA附近",
+                "foodType": "日式和食定食 / 天婦羅",
+                "time": "11:00 - 20:00",
+                "mapLink": "https://maps.google.com/?q=和風亭+石垣店",
+                "website": "",
+                "notes": "主打炸天婦羅定食、蕎麥麵拼盤。菜色精緻豐富，家庭聚餐首選。",
+                "isStarred": false
+              },
+              {
+                "id": "food-tk1",
+                "name": "竹富島 Kanifu (かにふ)",
+                "region": "竹富島",
+                "foodType": "沖繩和風定食 / 炸石垣牛可樂餅",
+                "time": "11:00 - 15:30",
+                "mapLink": "https://maps.google.com/?q=かにふ+竹富島",
+                "website": "",
+                "notes": "島上寬敞食堂，炸石垣牛可樂餅、阿古豬排定食大受好評。",
+                "isStarred": false
+              },
+              {
+                "id": "food-tk2",
+                "name": "竹の子 (Tsunoko)",
+                "region": "竹富島",
+                "foodType": "八重山拉麵 / 特色沖繩麵",
+                "time": "10:30 - 14:40, 18:30 - 20:00 (週六日公休)",
+                "mapLink": "https://maps.google.com/?q=竹の子+竹富島",
+                "website": "",
+                "notes": "竹富島上最負盛名的拉麵名店！湯頭清香，必加店家自製辣椒泡盛。",
+                "isStarred": true
+              },
+              {
+                "id": "food-tk3",
+                "name": "Parlor Painushima (ぱいぬ島)",
+                "region": "竹富島",
+                "foodType": "日式鵝絨刨冰 / 甜點",
+                "time": "10:00 - 17:30",
+                "mapLink": "https://maps.google.com/?q=ぱいぬ島+竹富島",
+                "website": "",
+                "notes": "沖繩傳統紅瓦民居，必點百香果或芒果黑糖牛奶刨冰，入口極細緻消暑。",
+                "isStarred": true
+              },
+              {
+                "id": "food-tk4",
+                "name": "HaaYa nagomi-cafe",
+                "region": "竹富島",
+                "foodType": "閣樓海景咖啡館 / 甜點",
+                "time": "11:00 - 16:00",
+                "mapLink": "https://maps.google.com/?q=HaaYa+nagomi-cafe",
+                "website": "",
+                "notes": "位於二樓的景觀咖啡廳，可俯瞰紅瓦民居，提供黑糖戚風蛋糕。",
+                "isStarred": false
+              },
+              {
+                "id": "food-kb1",
+                "name": "塩サータアンダギー (Kabira Bay Icecream)",
+                "region": "川平灣",
+                "foodType": "牛奶雪糕 + 鹽沙翁 (Sata Andagi)",
+                "time": "10:00 - 18:00",
+                "mapLink": "https://maps.google.com/?q=川平灣+塩サータアンダギー",
+                "website": "",
+                "notes": "現炸沖繩鹽沙翁，搭配香濃石垣島鮮奶霜淇淋，美味無比！",
+                "isStarred": true
+              },
+              {
+                "id": "food-kb2",
+                "name": "Sushi Jimbei (壽司甚平)",
+                "region": "川平灣",
+                "foodType": "海鮮壽司 / 板前日本料理",
+                "time": "12:00 - 14:00, 18:00 - 22:00",
+                "mapLink": "https://maps.google.com/?q=Sushi+Jimbei+Kabira",
+                "website": "",
+                "notes": "川平灣旁的精緻日式壽司小館，海鮮新鮮，刺身切得極厚。",
+                "isStarred": false
+              },
+              {
+                "id": "food-kb3",
+                "name": "濵 川平 (Hama Kabira)",
+                "region": "川平灣",
+                "foodType": "島野菜 / 八重山食堂",
+                "time": "週二/週三 11:00-13:30, 17:30-22:00; 週四 11:00-13:30; 週五 17:30-10:00",
+                "mapLink": "https://maps.google.com/?q=濵+川平",
+                "website": "",
+                "notes": "川平灣家常餐廳，島野菜炒苦瓜與黃金沖繩麵很有特色。",
+                "isStarred": false
+              },
+              {
+                "id": "food-at1",
+                "name": "熱海布丁 Cafe 2nd (熱海プリン)",
+                "region": "熱海",
+                "foodType": "熱海布丁 / 卡士達甜點",
+                "time": "10:00 - 18:00",
+                "mapLink": "https://maps.google.com/?q=熱海プリン+Cafe+2nd",
+                "website": "http://atami-purin.com/",
+                "notes": "熱海火爆排隊名店的二號店（人潮相對較少）。澡堂主題，牛奶布丁極細滑。",
+                "isStarred": true
+              },
+              {
+                "id": "food-at2",
+                "name": "熱海ゴールデンアイ (Golden Eye)",
+                "region": "熱海",
+                "foodType": "金目鯛出汁拉麵",
+                "time": "11:00 - 15:30",
+                "mapLink": "https://maps.google.com/?q=熱海ゴールデンアイ",
+                "website": "",
+                "notes": "金目鯛熬煮的高湯！湯頭呈現耀眼金色，海味濃郁，配上香烤鯛魚肉片。",
+                "isStarred": true
+              },
+              {
+                "id": "food-at3",
+                "name": "又一庵謹製 熱海紅豆奶油麵包",
+                "region": "熱海",
+                "foodType": "紅豆奶油麵包 / 甜點",
+                "time": "10:00 - 18:00",
+                "mapLink": "https://maps.google.com/?q=又一庵謹製熱海紅豆奶油麵包",
+                "website": "",
+                "notes": "爆漿滑順的冰鹽奶油，搭配綿密香甜的十勝紅豆餡，鬆軟麵包絕配。",
+                "isStarred": false
+              },
+              {
+                "id": "food-at4",
+                "name": "丸天章魚魚餅 (まる天 熱海店)",
+                "region": "熱海",
+                "foodType": "章魚魚餅 / 天婦羅小吃",
+                "time": "09:00 - 17:30",
+                "mapLink": "https://maps.google.com/?q=まる天+熱海店",
+                "website": "http://www.maruten-net.co.jp/",
+                "notes": "人氣小吃！現炸「章魚棒狀魚餅」和「馬鈴薯黃油魚餅」，多汁美味。",
+                "isStarred": false
+              },
+              {
+                "id": "food-at5",
+                "name": "熱海おさかな・大食堂",
+                "region": "熱海",
+                "foodType": "超高人氣海鮮丼 / 龍蝦串",
+                "time": "11:00 - 15:00, 17:00 - 21:00",
+                "mapLink": "https://maps.google.com/?q=熱海おさかな・大食堂",
+                "website": "",
+                "notes": "熱海名店！大推滿溢出來的「春之五種丼」和鮮甜美味的「龍蝦串」。",
+                "isStarred": true
+              },
+              {
+                "id": "food-td1",
+                "name": "Blue Bayou Restaurant (藍色海灣)",
+                "region": "東京Disneyland",
+                "foodType": "紐奧良風味西餐",
+                "time": "配合樂園時間 (建議提早1個月官網預約)",
+                "mapLink": "https://maps.google.com/?q=Blue+Bayou+Restaurant+Tokyo+Disneyland",
+                "website": "https://www.tokyodisneyresort.jp/tc/tdl/restaurant/detail/315/",
+                "notes": "座落於「加勒比海盜」航道起點，暮色中享用精緻法式西餐，氛圍極佳。",
+                "isStarred": true
+              },
+              {
+                "id": "food-ty1",
+                "name": "Ramen 翡翠 (Ramen Hisui)",
+                "region": "東京市內",
+                "foodType": "極致日式拉麵 / 鹽拉麵",
+                "time": "週六 11:30-15:00, 18:00-20:00; 週二至週五 11:30-15:00 (週日、週一公休)",
+                "mapLink": "https://maps.google.com/?q=Ramen+Hisui",
+                "website": "https://www.tablecheck.com/zh-TW/shops/ramen-hisui/reserve",
+                "notes": "米其林水準的精緻拉麵！建議提早在 TableCheck 預約卡位。",
+                "isStarred": true
+              },
+              {
+                "id": "food-ty2",
+                "name": "bakery_bank",
+                "region": "東京市內",
+                "foodType": "網美精品烘焙坊 / 早餐",
+                "time": "08:00 - 18:00 (週三公休)",
+                "mapLink": "https://maps.google.com/?q=bakery+bank+Tokyo",
+                "website": "",
+                "notes": "精品手打麵包坊，主打極致酥脆牛角麵包與手沖咖啡。",
+                "isStarred": false
+              },
+              {
+                "id": "food-ty3",
+                "name": "teal Nihonbashi Kabutochō Main Store",
+                "region": "東京市內",
+                "foodType": "巧克力與義式手工冰淇淋專門店",
+                "time": "11:00 - 18:00 (週三公休)",
+                "mapLink": "https://maps.google.com/?q=teal+Nihonbashi",
+                "website": "",
+                "notes": "主打「開心果巧克力」與 seasonal 手工義式 Gelato。",
+                "isStarred": true
+              },
+              {
+                "id": "food-ty4",
+                "name": "銀座米料亭 八代目儀兵衛 (Gihey)",
+                "region": "東京市內",
+                "foodType": "殿堂級白米飯懷石料理",
+                "time": "11:00 - 14:30, 17:00 - 21:00",
+                "mapLink": "https://maps.google.com/?q=銀座米料亭+八代目儀兵衛",
+                "website": "https://www.tablecheck.com/ja/gihey-ginza/reserve/landing",
+                "notes": "晶瑩剔透、飽滿香甜的土釜現燒米飯。必提早在 TableCheck 預約！",
+                "isStarred": true
+              },
+              {
+                "id": "food-ty5",
+                "name": "Ramen Sauvage そば〜じゅ 池袋東口",
+                "region": "東京市內",
+                "foodType": "池袋鹽拉麵 / 雞清湯蕎麥拉麵",
+                "time": "11:30 - 15:30, 18:00 - 22:00",
+                "mapLink": "https://maps.google.com/?q=Ramen+Sauvage+Ikebukuro",
+                "website": "",
+                "notes": "池袋東口人氣暴漲的鹽拉麵店，湯底用頂級雞肉與貝類提煉，滋味清甜回甘。",
+                "isStarred": true
+              },
+              {
+                "id": "food-ty6",
+                "name": "MENYA NAKAGAWA (麵屋中川)",
+                "region": "東京市內",
+                "foodType": "濃郁雞白湯沾麵 / 拉麵",
+                "time": "11:00 - 21:00",
+                "mapLink": "https://maps.google.com/?q=MENYA+NAKAGAWA",
+                "website": "",
+                "notes": "香濃醇厚卻不膩口的雞白湯拉麵，麵條Q彈，配上舒肥雞叉燒。",
+                "isStarred": false
+              },
+              {
+                "id": "food-ts1",
+                "name": "Tokyo Gift Palette (東京車站伴手禮街)",
+                "region": "東京車站",
+                "foodType": "精品伴手禮商場 / 甜品街",
+                "time": "週一至週五 09:30-20:30, 週六/週日 09:00-20:30",
+                "mapLink": "https://maps.google.com/?q=Tokyo+Gift+Palette",
+                "website": "",
+                "notes": "直通八重洲北口，匯聚最新潮伴手禮：Pista & Tokyo 開心果夾心、Brulee Merize 烤布蕾等。",
+                "isStarred": true
+              },
+              {
+                "id": "food-ts2",
+                "name": "Pista & Tokyo - Tokyo Gift Palette",
+                "region": "東京車站",
+                "foodType": "開心果甜點專門店",
+                "time": "09:30 - 20:30 (配合 Gift Palette)",
+                "mapLink": "https://maps.google.com/?q=Tokyo+Gift+Palette",
+                "website": "https://www.pistaandtokyo.jp/",
+                "notes": "東京車站爆紅排隊土產！「開心果夾心餅乾」濃郁鹹甜，包裝精美。",
+                "isStarred": true
+              },
+              {
+                "id": "food-ts3",
+                "name": "Brulee Merize (ブリュレメリゼ)",
+                "region": "東京車站",
+                "foodType": "黃金烤布蕾塔 / 焦糖甜點",
+                "time": "09:30 - 20:30 (配合 Gift Palette)",
+                "mapLink": "https://maps.google.com/?q=Tokyo+Gift+Palette",
+                "website": "https://bruleemerize.jp/",
+                "notes": "主打焦香與滑嫩結合的「法式烤布蕾塔」，口感香甜酥脆。",
+                "isStarred": false
+              },
+              {
+                "id": "food-ts4",
+                "name": "Yoku Moku (ヨックモック 東京駅一番街店)",
+                "region": "東京車站",
+                "foodType": "檸檬蛋卷皮泡芙 / 蛋捲",
+                "time": "09:00 - 20:30",
+                "mapLink": "https://maps.google.com/?q=Yoku+Moku+東京駅一番街店",
+                "website": "https://www.yokumoku.co.jp/",
+                "notes": "限定「檸檬蛋卷皮泡芙」，酥脆外皮包裹清新檸檬卡士達，一開門要立刻買！",
+                "isStarred": true
+              },
+              {
+                "id": "food-ts5",
+                "name": "Calbee+ 東京駅一番街店",
+                "region": "東京車站",
+                "foodType": "現炸薯條 / 經典零食",
+                "time": "09:00 - 21:00",
+                "mapLink": "https://maps.google.com/?q=calbee+東京駅一番街店",
+                "website": "https://www.calbee.co.jp/calbeeplus/",
+                "notes": "東京車站限定「Sugar Butter Sand x Jagabee」聯名，也有現炸熱騰騰起司薯條。",
+                "isStarred": false
+              },
+              {
+                "id": "food-ts6",
+                "name": "Sugar Butter Tree 大丸東京店",
+                "region": "東京車站",
+                "foodType": "砂糖奶油夾心千層酥",
+                "time": "10:00 - 20:00",
+                "mapLink": "https://maps.google.com/?q=Sugar+Butter+Tree+Daimaru+Tokyo",
+                "website": "https://www.sugarbuttertree.jp/",
+                "notes": "麥香千層酥餅夾著香滑白朱古力奶油，大丸東京店常有特別限定版。",
+                "isStarred": false
+              },
+              {
+                "id": "food-ts7",
+                "name": "NEWYORK PERFECT CHEESE (紐約起司)",
+                "region": "東京車站",
+                "foodType": "極致貓舌起司捲 / 伴手禮",
+                "time": "08:00 - 21:00 (通常上午會全部賣完！)",
+                "mapLink": "https://maps.google.com/?q=NEWYORK+PERFECT+CHEESE+Tokyo+Station",
+                "website": "",
+                "notes": "火爆伴手禮！香脆貓舌餅乾包裹起司、白巧克力，推薦「PERFECT PIZZA」8入裝 ¥1728。",
+                "isStarred": true
+              }
+            ];
+          }
+          if (shoppingItems.value.length === 0) {
+            shoppingItems.value = [
+              {
+                "id": "shop-1",
+                "name": "御菓子御殿 紅芋塔 (紅芋甜點)",
+                "region": "沖繩本島",
+                "mapLink": "https://maps.google.com/?q=御菓子御殿+國際通",
+                "notes": "沖繩最具代表性土產，招牌紅芋塔入口即化。"
+              },
+              {
+                "id": "shop-2",
+                "name": "塩屋 雪鹽雪糕",
+                "region": "沖繩本島",
+                "mapLink": "https://maps.google.com/?q=塩屋+國際通",
+                "notes": "鹹甜美味雪鹽冰淇淋，可自由灑上各種風味雪鹽。"
+              },
+              {
+                "id": "shop-3",
+                "name": "Splash 沖繩海洋風雜貨店",
+                "region": "沖繩本島",
+                "mapLink": "https://maps.google.com/?q=Splash+Okinawa",
+                "notes": "充滿沖繩海洋藍、貝殼、可愛風的小飾品及包包。"
+              },
+              {
+                "id": "shop-4",
+                "name": "Pista & Tokyo 開心果夾心餅乾",
+                "region": "東京",
+                "mapLink": "https://maps.google.com/?q=Tokyo+Gift+Palette",
+                "notes": "東京車站 Tokyo Gift Palette 限定超人氣開心果點心。"
+              },
+              {
+                "id": "shop-5",
+                "name": "Yoku Moku 檸檬蛋卷皮泡芙",
+                "region": "東京",
+                "mapLink": "https://maps.google.com/?q=Yoku+Moku+東京駅一番街店",
+                "notes": "東京車站一番街限定泡芙，一開門要立刻去買！"
+              }
+            ];
+          }
+          if (Object.keys(fullSchedule.value).length === 0) {
+            fullSchedule.value = {
+              "17/7": [
+                {
+                  "id": "sch-17-1",
+                  "category": "航班",
+                  "name": "香港(HKG) ✈ 那霸(OKA) 航班 UO842",
+                  "time": "07:00 - 10:40",
+                  "transport": {
+                    "type": "none",
+                    "duration": "2 hr 40 min",
+                    "price": ""
+                  },
+                  "notes": "提前 2.5 小時抵達香港機場 T1 (約 04:30)。飛行時間約 2 小時 40 分。"
+                },
+                {
+                  "id": "sch-17-2",
+                  "category": "住宿",
+                  "name": "那霸國際通街蘭塔納酒店 Check-in / 寄放行李",
+                  "time": "12:00",
+                  "transport": {
+                    "type": "transit",
+                    "duration": "15 mins",
+                    "price": "270 JPY / 人",
+                    "frequency": "單軌電車 Yui Rail (那霸機場 ➔ 縣廳前站，每 8 分鐘一班，極便利)"
+                  },
+                  "notes": "從單軌電車縣廳前站步行約 5 分鐘即可抵達酒店。酒店位於國際通正中心，地理位置極佳。",
+                  "mapKeyword": "Hotel Lantana Naha Kokusai St",
+                  "mapLink": "https://maps.google.com/?q=Hotel+Lantana+Naha+Kokusai+St"
+                },
+                {
+                  "id": "sch-17-3",
+                  "category": "美食",
+                  "name": "瀨長島 氾濫バーガーチムフガズ (Lunch)",
+                  "time": "13:30 - 15:30",
+                  "transport": {
+                    "type": "transit",
+                    "duration": "35 mins",
+                    "price": "450 JPY / 單程",
+                    "frequency": "接駁巴士 TK02 (瀨長島 Umikaji Terrace 專線) 從「那霸機場」或「赤嶺站」出發，每 30-40 分鐘一班。"
+                  },
+                  "notes": "瀨長島無敵海景搭配超狂巨無霸美式漢堡！可點起司厚培根堡，分量驚人。",
+                  "mapKeyword": "Umikaji Terrace Senagajima",
+                  "mapLink": "https://maps.google.com/?q=Umikaji+Terrace+Senagajima"
+                },
+                {
+                  "id": "sch-17-4",
+                  "category": "景點",
+                  "name": "瀨長島 Umikaji Terrace 散步散策",
+                  "time": "15:30 - 18:00",
+                  "transport": {
+                    "type": "walking",
+                    "duration": "5 mins",
+                    "price": ""
+                  },
+                  "notes": "沖繩「小希臘」，純白建築、蔚藍海岸與飛機近距離起降美景。必吃：幸福鬆餅（需提前線上預約）。",
+                  "mapKeyword": "Umikaji Terrace Senagajima",
+                  "mapLink": "https://maps.google.com/?q=Umikaji+Terrace+Senagajima"
+                },
+                {
+                  "id": "sch-17-5",
+                  "category": "美食",
+                  "name": "國際通：琉球おばんざいつかや (Dinner)",
+                  "time": "19:00 - 21:30",
+                  "transport": {
+                    "type": "transit",
+                    "duration": "45 mins",
+                    "price": "450 JPY + 270 JPY / 人",
+                    "frequency": "搭接駁巴士 TK02 返回赤嶺站 (20 mins)，再轉單軌電車至「美榮橋站」或「縣廳前站」(15 mins)。"
+                  },
+                  "notes": "第一天晚餐：品嚐地道精緻的沖繩御膳料理，體驗琉球家常風味。",
+                  "mapKeyword": "琉球おばんざいつかや",
+                  "mapLink": "https://maps.google.com/?q=琉球おばんざいつかや"
+                }
+              ],
+              "18/7": [
+                {
+                  "id": "sch-18-1",
+                  "category": "美食",
+                  "name": "旅の終わりの朝ごはん 美栄橋本店",
+                  "time": "08:00 - 09:30",
+                  "transport": {
+                    "type": "walking",
+                    "duration": "12 mins",
+                    "price": ""
+                  },
+                  "notes": "08:00 開門，體驗日本精緻朝食飯糰與沖繩小菜，白米飯軟糯。",
+                  "mapKeyword": "旅の終わりの朝ごはん+美栄橋本店",
+                  "mapLink": "https://maps.google.com/?q=旅の終わりの朝ごはん+美栄橋本店"
+                },
+                {
+                  "id": "sch-18-2",
+                  "category": "購物",
+                  "name": "浦添西海岸 PARCO CITY 購物商場",
+                  "time": "10:00 - 15:00",
+                  "transport": {
+                    "type": "transit",
+                    "duration": "25 mins",
+                    "price": "240 JPY / 單程",
+                    "frequency": "直達接駁巴士 No.333 (那霸巴士，從「縣廳前站 / Palette Kumoji」出發直達 PARCO CITY)。班次：每 20-30 分鐘一班。"
+                  },
+                  "notes": "沖繩最新最大海景商場。Lunch 可選：吉伊卡哇餐廳沖繩店（預約）、鳥玉、或極味屋現煎漢堡排。",
+                  "mapKeyword": "PARCO CITY Okinawa",
+                  "mapLink": "https://maps.google.com/?q=PARCO+CITY+Okinawa"
+                },
+                {
+                  "id": "sch-18-3",
+                  "category": "景點",
+                  "name": "北谷町美國村 (American Village)",
+                  "time": "15:30 - 19:00",
+                  "transport": {
+                    "type": "transit",
+                    "duration": "40 mins",
+                    "price": "530 JPY / 單程",
+                    "frequency": "於 PARCO CITY 搭乘 琉球巴士 No.43 (往北谷方向) 至「軍病院前」或「桑江」站步行 5 分鐘抵達。每 30 分鐘一班。"
+                  },
+                  "notes": "充滿美式復古風情與塗鴉建築，絕美落日夕陽與海堤。",
+                  "mapKeyword": "Okinawa American Village",
+                  "mapLink": "https://maps.google.com/?q=Okinawa+American+Village"
+                },
+                {
+                  "id": "sch-18-4",
+                  "category": "美食",
+                  "name": "晚餐二選一：貝出汁拉麵 Kiseki 或 Kona's Coffee",
+                  "time": "19:00 - 21:00",
+                  "transport": {
+                    "type": "walking",
+                    "duration": "5 mins",
+                    "price": ""
+                  },
+                  "notes": "Kiseki 貝介拉麵湯頭濃郁；Kona's Coffee 則是夏威夷風蝦蝦飯與鬆餅。\n回程接駁：於美國村搭 琉球巴士 No.28 / 29 / 120 直達那霸市區 (票價約 740 JPY，末班車 22:30)。",
+                  "mapKeyword": "貝出汁沖縄そばキセキ+美國村北谷店",
+                  "mapLink": "https://maps.google.com/?q=貝出汁沖縄そばキセキ+美國村"
+                }
+              ],
+              "19/7": [
+                {
+                  "id": "sch-19-1",
+                  "category": "景點",
+                  "name": "Klook 沖繩北部一日遊：古宇利島 ➔ 美麗海水族館 ➔ 萬座毛",
+                  "time": "08:00 - 19:10",
+                  "transport": {
+                    "type": "transit",
+                    "duration": "整日大巴接送",
+                    "price": "約 350 HKD / 人",
+                    "frequency": "早上 08:00 於「那霸縣廳前站 (Palette Kumoji 前)」集合上車，專車往返，準時出發。"
+                  },
+                  "notes": "美麗海水族館海豚表演時間 (Dolphin show): 10:30/11:30/13:00/15:00/17:00 (免費觀看，約20分鐘)。\nKlook 預訂連結: https://www.klook.com/zh-HK/activity/158983-/",
+                  "mapKeyword": "Okinawa Prefectural Office",
+                  "mapLink": "https://maps.google.com/?q=Okinawa+Prefectural+Office"
+                },
+                {
+                  "id": "sch-19-2",
+                  "category": "美食",
+                  "name": "國際通：Ocean BOO! Naha (晚餐-阿古豬火鍋)",
+                  "time": "19:40 - 21:40",
+                  "transport": {
+                    "type": "walking",
+                    "duration": "10 mins",
+                    "price": ""
+                  },
+                  "notes": "一日遊解散後返回國際通，品嚐沖繩著名頂級 Agu 豬涮涮鍋！建議提前預約。\n官網: https://ocean-boo.com/store/naha/",
+                  "mapKeyword": "Ocean BOO Naha",
+                  "mapLink": "https://maps.google.com/?q=Ocean+BOO+Naha"
+                }
+              ],
+              "20/7": [
+                {
+                  "id": "sch-20-1",
+                  "category": "美食",
+                  "name": "早餐推薦：Pork Tamago 豬肉蛋飯糰 / 福助玉子燒 / URAHIM",
+                  "time": "08:00 - 09:15",
+                  "transport": {
+                    "type": "walking",
+                    "duration": "5 mins",
+                    "price": ""
+                  },
+                  "notes": "沖繩招牌美味，首選牧志市場豬肉蛋飯糰（炸蝦/苦瓜）或輕食喫茶URAHIM。",
+                  "mapKeyword": "Pork Tamago Onigiri Makishi Market",
+                  "mapLink": "https://maps.google.com/?q=Pork+Tamago+Onigiri+Makishi+Market"
+                },
+                {
+                  "id": "sch-20-2",
+                  "category": "景點",
+                  "name": "沖繩文化王國 (Okinawa World)",
+                  "time": "09:45 - 14:00",
+                  "transport": {
+                    "type": "transit",
+                    "duration": "40 mins",
+                    "price": "590 JPY / 單程",
+                    "frequency": "那霸巴士 No.83 (前開線/玉泉洞線) 於「那霸巴士總站 (旭橋站)」搭乘，直達「玉泉洞前站」。去程時刻表：08:30, 09:40, 11:00。"
+                  },
+                  "notes": "營業時間：09:00-17:30。大鼓表演 (Eisa): 10:30/12:30/14:30 (30分鐘，必看！)；毒蛇表演: 11:30/13:30/15:30。\n玻璃吹製體驗連結: https://tw.gyokusendo.co.jp/okinawaworld/taiken/ (週二玻璃體驗休息)。",
+                  "mapKeyword": "Okinawa World",
+                  "mapLink": "https://maps.google.com/?q=Okinawa+World"
+                },
+                {
+                  "id": "sch-20-3",
+                  "category": "購物",
+                  "name": "國際通下午茶與手信掃街：壺屋通陶瓷街、おきなわ屋、文化屋雜貨、Splash",
+                  "time": "14:30 - 18:00",
+                  "transport": {
+                    "type": "transit",
+                    "duration": "40 mins",
+                    "price": "590 JPY / 單程",
+                    "frequency": "搭乘 那霸巴士 No.83 或 No.54 (前開線) 返回「那霸巴士總站」。回程時刻表：14:15, 15:40, 17:00。"
+                  },
+                  "notes": "掃街下午茶必吃：御菓子御殿紅芋、塩屋冰淇淋、福木屋年輪蛋糕、Fontana Gelato紫薯義式冰淇淋。",
+                  "mapKeyword": "Kokusai Dori Naha",
+                  "mapLink": "https://maps.google.com/?q=Kokusai+Dori+Naha"
+                },
+                {
+                  "id": "sch-20-4",
+                  "category": "美食",
+                  "name": "國際通晚餐：地鶏 焼き鳥鍋サン (雞肉串燒火鍋)",
+                  "time": "18:30 - 21:00",
+                  "transport": {
+                    "type": "walking",
+                    "duration": "8 mins",
+                    "price": ""
+                  },
+                  "notes": "享受熱氣騰騰的地雞燒鳥和雞肉火鍋，氣氛悠閒。\nTabelog: https://tabelog.com/tw/okinawa/A4701/A470101/47032000/",
+                  "mapKeyword": "地鶏+焼き鳥鍋サン",
+                  "mapLink": "https://maps.google.com/?q=地鶏+焼き鳥鍋サン"
+                }
+              ],
+              "21/7": [
+                {
+                  "id": "sch-21-1",
+                  "category": "航班",
+                  "name": "那霸(OKA) ✈ 石垣島(ISG) 航班 NH1765",
+                  "time": "09:25 - 10:25",
+                  "transport": {
+                    "type": "none",
+                    "duration": "1 hr",
+                    "price": ""
+                  },
+                  "notes": "那霸機場國內線 Terminal D 起飛。飛行時間1小時。請提前 1.5 小時辦理登機。"
+                },
+                {
+                  "id": "sch-21-2",
+                  "category": "住宿",
+                  "name": "石垣島全日空洲際度假酒店 (放行李)",
+                  "time": "11:00 - 11:45",
+                  "transport": {
+                    "type": "transit",
+                    "duration": "20 mins",
+                    "price": "500 JPY / 單程",
+                    "frequency": "Karii 巴士 (機場直達快線) 或 東巴士 (Azuma Bus No.10 / No.4) 從石垣機場直達酒店。每 30 分鐘一班。"
+                  },
+                  "notes": "頂級海島度假酒店，超大私人沙灘、多個室內外泳池與豐富的水上活動！",
+                  "mapKeyword": "ANA InterContinental Ishigaki Resort",
+                  "mapLink": "https://maps.google.com/?q=ANA+InterContinental+Ishigaki+Resort"
+                },
+                {
+                  "id": "sch-21-3",
+                  "category": "美食",
+                  "name": "石垣島市中心：「HEART LAND」石垣牛漢堡 (Lunch)",
+                  "time": "12:15 - 13:45",
+                  "transport": {
+                    "type": "transit",
+                    "duration": "15 mins",
+                    "price": "210 JPY / 單程",
+                    "frequency": "東巴士 (Azuma Bus) No.10 或 No.4 往石垣港離島碼頭方向，到市中心或「總站」下車。每 20 分鐘一班。"
+                  },
+                  "notes": "用頂級石垣牛製作的極致純肉漢堡，肉汁飽滿，配上香脆薯條。",
+                  "mapKeyword": "HEART LAND Ishigaki",
+                  "mapLink": "https://maps.google.com/?q=HEART+LAND+Ishigaki"
+                },
+                {
+                  "id": "sch-21-4",
+                  "category": "景點",
+                  "name": "石垣島市中心散步、石垣市公設市場採購",
+                  "time": "13:45 - 17:00",
+                  "transport": {
+                    "type": "walking",
+                    "duration": "5 mins",
+                    "price": ""
+                  },
+                  "notes": "公設市場營業時間 9:00-20:00 (週日休息)。可以品嚐石垣島牛乳、海鹽冰淇淋、現磨鳳梨汁。推薦：竹富町商店、Bright Sparks厚鬆餅。",
+                  "mapKeyword": "Ishigaki Public Market",
+                  "mapLink": "https://maps.google.com/?q=Ishigaki+Public+Market"
+                },
+                {
+                  "id": "sch-21-5",
+                  "category": "美食",
+                  "name": "晚餐：Kabira Tei 煙燻石垣牛排",
+                  "time": "18:00 - 20:30",
+                  "transport": {
+                    "type": "transit",
+                    "duration": "15 mins",
+                    "price": "210 JPY",
+                    "frequency": "搭乘 東巴士 (Azuma Bus No.10) 返回酒店，餐廳就在 ANA 酒店附近，散步可達。"
+                  },
+                  "notes": "在精緻裝潢中享用煙燻法式石垣牛排與炭火燒肉，油脂香甜不膩。\n官網: https://kabiratei.foodre.jp/",
+                  "mapKeyword": "Kabira Tei Ishigaki",
+                  "mapLink": "https://maps.google.com/?q=Kabira+Tei+Ishigaki"
+                }
+              ],
+              "22/7": [
+                {
+                  "id": "sch-22-1",
+                  "category": "景點",
+                  "name": "石垣島川平灣 (Kabira Bay) 玻璃船體驗",
+                  "time": "09:00 - 12:00",
+                  "transport": {
+                    "type": "transit",
+                    "duration": "40 mins",
+                    "price": "730 JPY / 單程",
+                    "frequency": "東巴士 (Azuma Bus)「川平線 No.9」於石垣巴士總站上車。去程時刻表：08:55、10:45、12:10。極力推薦購買 1 日周遊券 (1000 JPY，無限次搭乘巴士)。"
+                  },
+                  "notes": "米其林三星美景！乘玻璃底船一覽清澈海底與繽紛珊瑚礁。現場可買鹽沙翁配牛奶霜淇淋。",
+                  "mapKeyword": "Kabira Bay Okinawa",
+                  "mapLink": "https://maps.google.com/?q=Kabira+Bay+Okinawa"
+                },
+                {
+                  "id": "sch-22-2",
+                  "category": "美食",
+                  "name": "川平灣午餐二選一：Sushi Jimbei 或 濵 川平",
+                  "time": "12:00 - 13:30",
+                  "transport": {
+                    "type": "walking",
+                    "duration": "5 mins",
+                    "price": ""
+                  },
+                  "notes": "Jimbei 主打精緻海鮮壽司；濵川平主打傳統沖繩家常料理與沖繩麵。",
+                  "mapKeyword": "Sushi Jimbei Kabira",
+                  "mapLink": "https://maps.google.com/?q=Sushi+Jimbei+Kabira"
+                },
+                {
+                  "id": "sch-22-3",
+                  "category": "景點",
+                  "name": "ANA 洲際酒店沙灘及水上休閒活動",
+                  "time": "14:30 - 18:00",
+                  "transport": {
+                    "type": "transit",
+                    "duration": "45 mins",
+                    "price": "730 JPY / 單程",
+                    "frequency": "搭乘 東巴士 (Azuma Bus)「川平線 No.9」返回。回程時刻表：12:55、14:35、16:35、17:05。"
+                  },
+                  "notes": "享受酒店的豪華泳池、私人沙灘、皮划艇與浮潛。\nPDF手冊: https://micado-rayout.s3.ap-northeast-1.amazonaws.com/project/59/da941d6acbb9b01669c8bc815055c894.pdf",
+                  "mapKeyword": "ANA InterContinental Ishigaki Resort",
+                  "mapLink": "https://maps.google.com/?q=ANA+InterContinental+Ishigaki+Resort"
+                },
+                {
+                  "id": "sch-22-4",
+                  "category": "美食",
+                  "name": "晚餐：酒店附近美食（如迴轉壽司鮨人或 TRANSIT 蝦飯）",
+                  "time": "18:30 - 21:00",
+                  "transport": {
+                    "type": "walking",
+                    "duration": "10 mins",
+                    "price": ""
+                  },
+                  "notes": "鮨人迴轉壽司在週一公休；TRANSIT ISHIGAKIBASE 則主打夏威夷蒜香蝦飯。",
+                  "mapKeyword": "Mekiki no Ginji Ishigaki",
+                  "mapLink": "https://maps.google.com/?q=Mekiki+no+Ginji+Ishigaki"
+                }
+              ],
+              "23/7": [
+                {
+                  "id": "sch-23-1",
+                  "category": "景點",
+                  "name": "石垣島大自然冒險：紅樹林獨木舟 + 青之洞浮潛一日遊",
+                  "time": "08:30 - 15:30",
+                  "transport": {
+                    "type": "transit",
+                    "duration": "整日專車接送",
+                    "price": "約 11000 JPY / 人",
+                    "frequency": "早上 08:30 於 ANA 酒店大廳前集合，有專車接送往返景點。"
+                  },
+                  "notes": "國家天然紀念物宮良川紅樹林獨木舟 (SUP) 及夢幻青之洞窟秘境浮潛。\nKlook: https://www.klook.com/zh-HK/activity/123817-okinawa-natural-monument-mangrove-sup-canoe-blue-cave-snorkeling/",
+                  "mapKeyword": "Miyara River Mangrove Okinawa",
+                  "mapLink": "https://maps.google.com/?q=Miyara+River+Mangrove+Okinawa"
+                },
+                {
+                  "id": "sch-23-2",
+                  "category": "住宿",
+                  "name": "入住：石垣島東中國海酒店 (Hotel East China Sea)",
+                  "time": "16:00",
+                  "transport": {
+                    "type": "transit",
+                    "duration": "15 mins",
+                    "price": "210 JPY / 單程",
+                    "frequency": "搭乘 東巴士 (Azuma Bus No.10 / No.4) 從 ANA 酒店至「石垣港離島總站」下車即可，步行 3 分鐘即達酒店。"
+                  },
+                  "notes": "精緻海景酒店，步行即可抵達石垣港離島碼頭與市中心，交通與吃喝極為便利。",
+                  "mapKeyword": "ISHIGAKIJIMA Hotel East China Sea",
+                  "mapLink": "https://maps.google.com/?q=ISHIGAKIJIMA+Hotel+East+China+Sea"
+                },
+                {
+                  "id": "sch-23-3",
+                  "category": "美食",
+                  "name": "晚餐：石垣島市中心居酒屋（推薦ひとし或島之家）",
+                  "time": "18:00 - 21:00",
+                  "transport": {
+                    "type": "walking",
+                    "duration": "10 mins",
+                    "price": ""
+                  },
+                  "notes": "「ひとし石敢當店」超高人氣，極難電話預定。或選「島之家」主打石垣紅薯天婦羅與串燒。",
+                  "mapKeyword": "島之家+石垣島",
+                  "mapLink": "https://maps.google.com/?q=島之家+石垣島"
+                }
+              ],
+              "24/7": [
+                {
+                  "id": "sch-24-1",
+                  "category": "景點",
+                  "name": "搭乘高速船往竹富島 (15 mins) & 離島水牛車巡禮",
+                  "time": "08:30 - 14:00",
+                  "transport": {
+                    "type": "transit",
+                    "duration": "15 mins 船程",
+                    "price": "2980 JPY / 來回船票",
+                    "frequency": "「安榮觀光」或「八重山觀光」高速船從石垣港出發，約 30-60 分鐘一班。首班船 08:30。"
+                  },
+                  "notes": "八重山離島船票: https://yaeyama.co.jp/global/tw.html\n水牛車預約: https://yaeyama.book.ntmg.com/products/bc237558-fc25-5ff1-8a2f-5bc29389a6b9\n到達竹富港後，有水牛車業者的免費接駁車接送至村莊。竹富島徒步路線：郵局 ➔ 渚之塔 ➔ 西棧橋 ➔ 近藤海灘 ➔ 星砂之濱。可於島上租借單車。",
+                  "mapKeyword": "Taketomi Island Port",
+                  "mapLink": "https://maps.google.com/?q=Taketomi+Island"
+                },
+                {
+                  "id": "sch-24-2",
+                  "category": "美食",
+                  "name": "竹富島午餐：竹の子 (Tsunoko 八重山麵)",
+                  "time": "11:30 - 13:00",
+                  "transport": {
+                    "type": "walking",
+                    "duration": "5 mins",
+                    "price": ""
+                  },
+                  "notes": "必吃特色八重山蕎麥麵，湯頭清甜、蕎麥麵極具咬勁。\n午餐後搭高速船返回石垣島，可在市中心享受 fluffy donut 甜甜圈。",
+                  "mapKeyword": "竹の子+竹富島",
+                  "mapLink": "https://maps.google.com/?q=竹の子+竹富島"
+                },
+                {
+                  "id": "sch-24-3",
+                  "category": "美食",
+                  "name": "石垣島市中心晚餐：炭火燒肉 石垣庵 / きたうち牧場 浜崎本店",
+                  "time": "18:00 - 21:00",
+                  "transport": {
+                    "type": "walking",
+                    "duration": "12 mins",
+                    "price": ""
+                  },
+                  "notes": "兩家皆是沖繩最著名的頂級石垣牛燒肉，炭火燒烤，肉香濃郁。\n石垣庵: https://tabelog.com/tw/okinawa/A4705/A470501/47019838/",
+                  "mapKeyword": "石垣島きたうち牧場 浜崎本店",
+                  "mapLink": "https://maps.google.com/?q=石垣島きたうち牧場+浜崎本店"
+                }
+              ],
+              "25/7": [
+                {
+                  "id": "sch-25-1",
+                  "category": "航班",
+                  "name": "石垣島(ISG) ✈ 東京羽田(HND) 航班 JL972",
+                  "time": "11:00 - 13:55",
+                  "transport": {
+                    "type": "none",
+                    "duration": "2 hr 55 min",
+                    "price": ""
+                  },
+                  "notes": "石垣機場起飛，抵達東京羽田機場。飛行時間約2小時55分。請提早 2 小時抵達石垣機場國內線辦理登機。"
+                },
+                {
+                  "id": "sch-25-2",
+                  "category": "住宿",
+                  "name": "入住：東京京橋 穎特飯店 (Hotel Intergate Tokyo Kyobashi)",
+                  "time": "15:00",
+                  "transport": {
+                    "type": "transit",
+                    "duration": "35 mins",
+                    "price": "530 JPY / 單程",
+                    "frequency": "於「羽田機場第 1 航廈」搭乘 京急機場線 (快特・往成田機場方向，直通運轉淺草線) 直達「日本橋站」或搭單軌電車轉乘。"
+                  },
+                  "notes": "地理位置極佳，鄰近東京車站、京橋站、寶町站，交通與逛街無敵，大推酒店免費下午茶和茶泡飯。",
+                  "mapKeyword": "Hotel Intergate Tokyo Kyobashi",
+                  "mapLink": "https://maps.google.com/?q=Hotel+Intergate+Tokyo+Kyobashi"
+                },
+                {
+                  "id": "sch-25-3",
+                  "category": "景點",
+                  "name": "東京車站散步 & 菓子天堂一番街購物",
+                  "time": "16:00 - 18:30",
+                  "transport": {
+                    "type": "walking",
+                    "duration": "10 mins",
+                    "price": ""
+                  },
+                  "notes": "採購東京最新限定伴手禮：Pista & Tokyo 開心果點心、Yoku Moku 泡芙、Sugar Butter Tree、New York Perfect Cheese（下午通常會賣完）。",
+                  "mapKeyword": "Tokyo Station",
+                  "mapLink": "https://maps.google.com/?q=Tokyo+Station"
+                },
+                {
+                  "id": "sch-25-4",
+                  "category": "美食",
+                  "name": "晚餐：銀座米料亭 八代目儀兵衛",
+                  "time": "19:00 - 21:00",
+                  "transport": {
+                    "type": "transit",
+                    "duration": "10 mins",
+                    "price": "180 JPY / 單程",
+                    "frequency": "搭乘 東京地鐵銀座線 從「京橋站」直達「銀座站」(僅需 2 分鐘，每 3-5 分鐘一班)。"
+                  },
+                  "notes": "日本殿堂級煮米大師所開，白米飯軟糯香甜、極致講究，米飯吃到飽。\n預訂連結: https://www.tablecheck.com/ja/gihey-ginza/reserve/landing",
+                  "mapKeyword": "銀座米料亭+八代目儀兵衛",
+                  "mapLink": "https://maps.google.com/?q=銀座米料亭+八代目儀兵衛"
+                }
+              ],
+              "26/7": [
+                {
+                  "id": "sch-26-1",
+                  "category": "景點",
+                  "name": "搭乘新幹線前往 熱海 (Atami) 溫泉海濱一日遊",
+                  "time": "09:00 - 22:30",
+                  "transport": {
+                    "type": "transit",
+                    "duration": "45 mins",
+                    "price": "4270 JPY / 單程",
+                    "frequency": "JR 東海道新幹線「Kodama / Hikari 號」(從東京車站直達熱海站，每 20-30 分鐘一班)。"
+                  },
+                  "notes": "散步路線：平和通商店街、仲見世商店街、糸川遊步道、親水公園。熱海布丁、又一庵紅豆奶油麵包必買。\n晚上「熱海海上花火大會」(20:20-20:40)：請提早於 18:00 前到親水公園或 Sun Beach 沙灘卡位。\n回程新幹線：21:26 Atami ➔ 22:12 Tokyo。",
+                  "mapKeyword": "Atami Station",
+                  "mapLink": "https://maps.google.com/?q=Atami+Station"
+                },
+                {
+                  "id": "sch-26-2",
+                  "category": "美食",
+                  "name": "熱海午餐：熱海おさかな・大食堂 (海鮮丼)",
+                  "time": "12:00 - 13:45",
+                  "transport": {
+                    "type": "walking",
+                    "duration": "5 mins",
+                    "price": ""
+                  },
+                  "notes": "熱海人氣爆棚海鮮餐廳，必點春季五種海鮮溢滿丼，配上高湯，極鮮甜！現場有金目鯛拉麵可選。",
+                  "mapKeyword": "熱海おさかな大食堂",
+                  "mapLink": "https://maps.google.com/?q=熱海おさかな大食堂"
+                }
+              ],
+              "27/7": [
+                {
+                  "id": "sch-27-1",
+                  "category": "景點",
+                  "name": "東京迪士尼樂園 (Tokyo Disneyland) 夢幻之行",
+                  "time": "08:30 - 18:00",
+                  "transport": {
+                    "type": "transit",
+                    "duration": "22 mins",
+                    "price": "230 JPY / 單程",
+                    "frequency": "從京橋步行至「八丁堀站」(10 mins)，搭乘 JR 京葉線 直達「舞濱站」(12 mins，每 5-10 分鐘一班)。"
+                  },
+                  "notes": "盡情享受童話世界！開園時間 09:00 (建議 08:15 前抵達排隊)。午餐建議預訂 Blue Bayou 藍色海灣餐廳。",
+                  "mapKeyword": "Tokyo Disneyland",
+                  "mapLink": "https://maps.google.com/?q=Tokyo+Disneyland"
+                },
+                {
+                  "id": "sch-27-2",
+                  "category": "景點",
+                  "name": "東京晴空塔 (Tokyo Skytree) ＆ Chiikawa 聯名限定活動",
+                  "time": "19:00 - 21:30",
+                  "transport": {
+                    "type": "transit",
+                    "duration": "50 mins",
+                    "price": "800 JPY / 單程",
+                    "frequency": "直達接駁巴士「Skytree Shuttle」從東京迪士尼樂園 Bus Stop 10 直達東京晴空塔城。每 30-40 分鐘一班。"
+                  },
+                  "notes": "晴空塔吉伊卡哇特別展覽與限定聯名周邊！一覽東京無敵夜景。\n晴空塔購票: https://en.tokyo-skytree.jp/ticket/\n活動資訊: https://www.tokyo-skytree.jp/event/special/chiikawa/",
+                  "mapKeyword": "Tokyo Skytree",
+                  "mapLink": "https://maps.google.com/?q=Tokyo+Skytree"
+                }
+              ],
+              "28/7": [
+                {
+                  "id": "sch-28-1",
+                  "category": "景點",
+                  "name": "池袋 太陽城 (Sunshine City) ＆ Chiikawa Park (吉伊卡哇樂園)",
+                  "time": "09:30 - 13:00",
+                  "transport": {
+                    "type": "transit",
+                    "duration": "25 mins",
+                    "price": "210 JPY / 單程",
+                    "frequency": "搭乘 東京地鐵丸之內線 從「東京站」直達「池袋站」(每 3-5 分鐘一班)，步行 8 分鐘到 Sunshine City。"
+                  },
+                  "notes": "吉伊卡哇主題樂園！購票與預訂連結:\nKlook: https://www.klook.com/zh-HK/activity/171099-chiikawa-park/\nKKday: https://www.kkday.com/zh-hk/product/564564",
+                  "mapKeyword": "Sunshine City Ikebukuro",
+                  "mapLink": "https://maps.google.com/?q=Sunshine+City+Ikebukuro"
+                },
+                {
+                  "id": "sch-28-2",
+                  "category": "美食",
+                  "name": "池袋午餐：MENYA NAKAGAWA 或 Ramen Sauvage (鹽拉麵)",
+                  "time": "13:00 - 14:30",
+                  "transport": {
+                    "type": "walking",
+                    "duration": "5 mins",
+                    "price": ""
+                  },
+                  "notes": "Sauvage そば〜じゅ 主打極品清爽東口鹽拉麵，味道一絕。MENYA NAKAGAWA 為香濃雞白湯拉麵。",
+                  "mapKeyword": "Ramen Sauvage Ikebukuro",
+                  "mapLink": "https://maps.google.com/?q=Ramen+Sauvage+Ikebukuro"
+                },
+                {
+                  "id": "sch-28-3",
+                  "category": "航班",
+                  "name": "東京成田(NRT) ✈ 香港(HKG) 航班 UO871",
+                  "time": "17:05 - 21:00",
+                  "transport": {
+                    "type": "transit",
+                    "duration": "60 mins",
+                    "price": "2300 JPY / 單程",
+                    "frequency": "搭乘 京成 Skyliner 特急 從「日暮里站」直達「成田機場第 2 航廈」。每 20 分鐘一班。"
+                  },
+                  "notes": "請務必最遲於 14:30 前抵達成田機場第 2 航廈辦理登機。飛行時間約 4 小時 55 分。"
+                }
+              ]
+            };
+          }
+        };
+
+        const selectedShoppingRegion = ref('全部');
+        const filteredShoppingItems = computed(() => {
+          if (selectedShoppingRegion.value === '全部') {
+            return shoppingItems.value;
+          }
+          return shoppingItems.value.filter(item => item.region === selectedShoppingRegion.value);
+        });
+
+        const searchQuery = ref('');
+        const allSearchResults = computed(() => {
+          if (!searchQuery.value.trim()) return [];
+          const query = searchQuery.value.toLowerCase().trim();
+          const results = [];
+          
+          Object.keys(fullSchedule.value).forEach((dateStr) => {
+            const items = fullSchedule.value[dateStr] || [];
+            items.forEach((item, index) => {
+              const matchesName = item.name.toLowerCase().includes(query);
+              const matchesNotes = item.notes?.toLowerCase().includes(query);
+              const matchesCategory = item.category.toLowerCase().includes(query);
+              const matchesTransportPrice = item.transport?.price?.toLowerCase().includes(query);
+              const matchesTransportDuration = item.transport?.duration?.toLowerCase().includes(query);
+              const matchesTransportFrequency = item.transport?.frequency?.toLowerCase().includes(query);
+              
+              if (
+                matchesName ||
+                matchesNotes ||
+                matchesCategory ||
+                matchesTransportPrice ||
+                matchesTransportDuration ||
+                matchesTransportFrequency
+              ) {
+                results.push({ dateStr, item, index });
+              }
+            });
+          });
+          return results;
+        });
+
+        onMounted(() => {
+          loadData();
+          nextTick(() => {
+            if (window.lucide) {
+              lucide.createIcons();
+            }
+          });
+        });
+
+        return {
+          activeTab,
+          tabs,
+          exchangeRate,
+          jpyAmount,
+          hkdAmount,
+          calcExchange,
+          prepItems,
+          showPrepModal,
+          prepForm,
+          completedPrepCount,
+          savePrep,
+          openAddPrepModal,
+          editPrep,
+          deletePrep,
+          fullSchedule,
+          selectedDate,
+          scheduleDays,
+          getWeatherInfo,
+          getCategoryBadgeClass,
+          currentDayItems,
+          showScheduleModal,
+          scheduleForm,
+          scheduleDateKey,
+          openAddScheduleModal,
+          openEditScheduleModal,
+          saveSchedule,
+          deleteSchedule,
+          moveSchedule,
+          flights,
+          accommodations,
+          foodItems,
+          showFoodModal,
+          selectedFoodRegion,
+          showStarredOnly,
+          foodRegions,
+          foodForm,
+          filteredFoods,
+          toggleStarFood,
+          openAddFoodModal,
+          editFood,
+          saveFood,
+          deleteFood,
+          shoppingItems,
+          showShoppingModal,
+          shoppingForm,
+          openAddShoppingModal,
+          editShopping,
+          saveShopping,
+          deleteShopping,
+          expenses,
+          showExpenseModal,
+          expenseCategories,
+          expenseForm,
+          sortedExpenses,
+          totalExpensesJPY,
+          totalExpensesHKD,
+          categoryPercentages,
+          getCategoryColorClass,
+          openAddExpenseModal,
+          editExpense,
+          saveExpense,
+          deleteExpense,
+          saveData,
+          loadData,
+          selectedShoppingRegion,
+          filteredShoppingItems,
+          searchQuery,
+          allSearchResults
+        };
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>
